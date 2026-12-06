@@ -1,7 +1,7 @@
 # Repository and Process Artifact Report
 **Project:** Trackit — Track Every Spend  
 **Course:** SE423 – Software Construction and Development (Fall 2026)  
-**Deliverable Category:** Repository & Process Artifacts (Milestone 2)  
+**Deliverable Category:** Repository & Process Artifacts (Milestone 3 Final)  
 **Authors:** Shafiq Hussain (Reg: 2023643) & Niaz Ali (Reg: 2023573)  
 **Instructor:** Dr. Mian Muaz Razaq, GIKI  
 **Repository:** [github.com/hussainshafiq12/Trackit](https://github.com/hussainshafiq12/Trackit)  
@@ -13,18 +13,19 @@
 The Trackit engineering team enforced a strict **GitFlow branching model** throughout Milestone 2 to maintain code stability, prevent merge anomalies, and isolate experimental features:
 
 ```
-[main] ─────────────────────────────────────────● (Release Tag: v0.2.0-m2)
-                                                ▲
-                                                │ (Production Release)
-[develop] ───●──────────●──────────●────────────● (Integrated Baseline)
-             ▲          ▲          ▲            ▲
-             │          │          │            │
-[features] ──┴─[PR #1]──┴─[PR #2]──┴─[PR #3, #4]┴─[PR #5]
+[main] ─────────────────────●─────────────────────────────● (Release Tags: v0.2.0-m2 -> v1.0.0-m3)
+                            ▲                             ▲
+                            │ (PR #6 M2)                  │ (PR #10 M3 Final Release)
+[develop] ───●──●──●──●──●──┴──●──────●──────●──────●─────● (Integrated Baseline)
+             ▲  ▲  ▲  ▲  ▲     ▲      ▲      ▲      ▲
+             │  │  │  │  │     │      │      │      │
+[M2 PRs] ────┴──┴──┴──┴──┘     │      │      │      │
+[M3 PRs] ──────────────────────┴[PR7]─┴[PR8]─┴[PR9]─┴[Docs]
 ```
 
-* **`main` Branch:** Protected production branch containing stable, tagged release milestones (`v0.1.0-m1`, `v0.2.0-m2`). Direct commits to `main` are strictly forbidden.
-* **`develop` Branch:** Primary integration branch where verified features are aggregated following successful peer review and automated build validation.
-* **`feature/*` Branches:** Short-lived branches dedicated to individual modules or capabilities, authored by specific owners (`feature/shafiq-m2-trackit`, `feature/niaz-m2-trackit`, `feature/shafiq-m2-analytics-ui`, `feature/niaz-backend-optimization`, `feature/shafiq-m2-advanced-filtering-export`).
+* **`main` Branch:** Protected production branch containing stable, tagged release milestones (`v0.1.0-m1`, `v0.2.0-m2`, `v1.0.0-m3`). Direct commits to `main` are strictly forbidden.
+* **`develop` Branch:** Primary integration branch where verified features are aggregated following successful peer review and automated CI build validation.
+* **`feature/*` Branches:** Short-lived branches dedicated to individual modules or capabilities, preserving full incremental TDD/refactoring commit trails without squash-merging (`feature/m3-ci-concurrency`, `feature/m3-tdd-core-tests`, `feature/m3-solid-refactoring`).
 
 ---
 
@@ -51,6 +52,16 @@ All cross-module integrations during Milestone 2 were executed via formal, peer-
 | **#3** | Advanced Financial Analytics, Budget Alerts | Shafiq | Niaz Ali | 9 | **Merged** | `develop` |
 | **#4** | Min-Cash-Flow Optimization, Path Traversal Security | Niaz Ali | Shafiq | 8 | **Merged** | `develop` |
 | **#5** | Multi-Criteria Search, HTML Export, Filter Dialog | Shafiq | Niaz Ali | 12 | **Merged** | `develop` |
+| **#6** | Milestone 2 Baseline Release (`v0.2.0-m2`) | Shafiq | Niaz Ali | Merge | **Merged** | `main` |
+
+### Milestone 3 Pull Request Lifecycle Summary
+
+| PR # | Title / Scope | Author | Reviewer | Commits | Status | Merge Target |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| **#7** | CI/CD Pipeline & Concurrency Robustness Verification | Shafiq | Niaz Ali | 9 | **Merged** | `develop` |
+| **#8** | Core TDD Test Suite (Commands, Budget, Auth, DAO) & Bug Fix | Niaz Ali | Shafiq | 10 | **Merged** | `develop` |
+| **#9** | Code-Smell Remediation & SOLID Refactoring (`Budget`, DI, `ReportFileHelper`) | Niaz Ali | Shafiq | 10 | **Merged** | `develop` |
+| **#10** | Final M3 Documentation Sync & `v1.0.0-m3` Release | Shafiq | Niaz Ali | 8 | **Final Release** | `main` |
 
 ---
 
@@ -78,22 +89,21 @@ Peer reviews were conducted with substantive technical rigor rather than superfi
   Updated comparison to include boundary dates (`!expenseDate.isBefore(startDate)`) and introduced character entity replacement (`&amp;`, `&lt;`, `&gt;`). Added 3 new regression tests in `ExpenseFilterPredicateTest.java` and `HtmlReportTest.java`.
 * **Status:** Re-tested with 100% pass rate and merged into `develop`.
 
----
-
-## 5. Branch Protection & Quality Gates
-
-To protect the integrity of the `develop` and `main` branches, the GitHub repository enforces:
-1. **Required Pull Request Reviews:** Direct pushes to `develop` and `main` are blocked. Every change requires an approving review from the peer collaborator.
-2. **Passing Automated CI Checks:** Automated test suites must execute with 0 failures before merge buttons are enabled.
-3. **Linear History / Squash or Merge Commits:** Preserves a clean Git timeline documenting milestone boundaries.
+### Example C: Concurrency Bug & CI Rate-Limit Catch (M3 PR #8 & PR #9)
+* **Defect Catch during TDD (`PR #8`):** Writing `ExpenseCommandsTest` uncovered a real runtime formatting defect in `DeleteExpenseCommand.getDescription()` (`"%. 2f"` invalid whitespace specifier), fixed in commit `608cd0d`.
+* **CI & Encapsulation Review (`PR #8` & `PR #9`):** Removed redundant `jacoco:report` CLI prefix scan triggering Maven Central `429` rate limits (`9fb8b00`), and updated `BudgetProgressPanel.java` line 40 to consume `budgetStatus.getBudget()` after field encapsulation (`5741631`).
 
 ---
 
-## 6. Future Pull Request Lifecycle Scaling Note
+## 5. Branch Protection & CI Quality Gates
 
-The five pull requests documented in Table 1 establish the foundational architectural baseline for Milestone 2. As the project advances into Milestone 3, pull request volume will scale to incorporate:
-* Enhanced optical receipt scanning and OCR integration.
-* Automated budget forecasting algorithms.
-* Final IEEE 730 SQAP compliance verification and security audits.
+To protect the integrity of `develop` and `main`, the repository enforces:
+1. **Required Peer Review:** All feature merges (`#1–#10`) undergo cross-review between Shafiq Hussain (`hussainshafiq12`) and Niaz Ali (`NiazAli573`).
+2. **Automated GitHub Actions Verification (`.github/workflows/ci.yml`):** Executes `mvn -B clean test -Djava.awt.headless=true` (133 tests + JaCoCo artifact publishing) automatically on every push and pull request.
+3. **No-Squash `--no-ff` Merge History:** Preserves every atomic TDD, refactoring, and documentation commit alongside author attribution for instructor evaluation.
 
-All subsequent pull requests will adhere to the identical peer-review, branch protection, and commit attribution standards.
+---
+
+## 6. Milestone 3 Final Release Completion
+
+All Milestone 3 technical goals—GitHub Actions CI/CD, concurrency fault-tolerance tests, 84.0% core JaCoCo coverage across 133 tests, 3 documented before/after code-smell refactorings, and synchronized final documentation—are integrated into `develop` and promoted to `main` via **PR #10 (`v1.0.0-m3`)**.
