@@ -1,7 +1,7 @@
 # Codebase and Build Artifact Report
 **Project:** Trackit — Track Every Spend  
 **Course:** SE423 – Software Construction and Development (Fall 2026)  
-**Deliverable Category:** Codebase & Build Artifacts (Milestone 2)  
+**Deliverable Category:** Codebase & Build Artifacts (Milestone 3 Final)  
 **Authors:** Shafiq Hussain (Reg: 2023643) & Niaz Ali (Reg: 2023573)  
 **Instructor:** Dr. Mian Muaz Razaq, GIKI  
 
@@ -45,9 +45,9 @@ Trackit is an offline-first, event-driven financial desktop application built on
 
 ---
 
-## 2. Package Organization & 61 Source Classes Inventory
+## 2. Package Organization & 62 Source Classes Inventory
 
-The production codebase comprises **61 source files** organized into cohesive packages:
+The production codebase comprises **62 source files** organized into cohesive packages:
 
 ### `com.trackit` (Root)
 * `Main.java` — Desktop application entry point; initializes look-and-feel and launches authentication container on Swing EDT.
@@ -65,12 +65,12 @@ The production codebase comprises **61 source files** organized into cohesive pa
 * `Receipt.java` — Optical file receipt attachment model.
 
 ### `com.trackit.controller` (Business Logic & Orchestration)
-* `ExpenseManager.java` — High-level Application Facade coordinating personal transactions.
+* `ExpenseManager.java` — High-level Application Facade coordinating personal transactions (supports `ExpenseDAO` constructor DI and single-read average calculation).
 * `GroupController.java` — Application Facade managing communal expenses, participant shares, and settlements.
 * `SettlementOptimizer.java` — Greedy Min-Cash-Flow algorithm minimizing total debt transfer transactions.
 * `ExpenseFilterPredicate.java` — Compound Java 8 `Predicate` builder evaluating multi-criteria queries.
-* `AuthenticationController.java` — Manages offline login, password salt verification, and session state.
-* `BudgetManager.java` — Computes category spending variances and generates 80%/100% threshold alerts.
+* `AuthenticationController.java` — Manages offline login, UTF-8 SHA-256 hashing, `UserDAO` constructor DI, and `ValidationException` enforcement.
+* `BudgetManager.java` — Computes category spending variances using `filterExpensesForMonth()`, `BudgetDAO` constructor DI, and encapsulated `BudgetStatus`/`CategoryBudgetStatus` accessors.
 * `RecurringExpenseManager.java` — Evaluates recurring expense triggers against current timestamp.
 * `Command.java` — Behavioral Command interface declaring `execute()` and `undo()`.
 * `AddExpenseCommand.java` — Transactional command adding an expense with full rollback capability.
@@ -92,6 +92,7 @@ The production codebase comprises **61 source files** organized into cohesive pa
 * `HtmlReportGenerator.java` — Generates styled, modern HTML financial dashboard reports with entity escaping.
 * `PersonalReportGenerator.java` — Formats text-based personal spending metrics.
 * `GroupReportGenerator.java` — Formats text-based group settlement debt distribution statements.
+* `ReportFileHelper.java` — Shared UTF-8 file export utility using structured `java.util.logging.Logger` diagnostics across all five report generators.
 
 ### `com.trackit.dao` (Thread-Safe Persistence)
 * `DatabaseManager.java` — Thread-safe Singleton managing disk serialization and `ReentrantReadWriteLock`.
@@ -148,7 +149,7 @@ The production codebase comprises **61 source files** organized into cohesive pa
 
 ### Compilation & Build Verification
 ```bash
-# Clean previous build artifacts and compile all 61 production files
+# Clean previous build artifacts and compile all 62 production files
 mvn clean compile
 ```
 
@@ -175,4 +176,4 @@ mvn compile exec:java -Dexec.mainClass="com.trackit.Main"
 3. **HTML Entity Sanitization:**
    - `HtmlReportGenerator` passes all string fields through an entity sanitizer (`&amp;`, `&lt;`, `&gt;`, `&quot;`) preventing cross-site scripting or layout hijacking in exported HTML reports.
 4. **Structured Logging:**
-   - Unexpected anomalies are systematically logged using `java.util.logging.Logger` before user-friendly modal alerts are surfaced to the UI. Zero unhandled silent crashes.
+   - Serialization fallbacks, async export failures, and file export diagnostics are logged systematically using `java.util.logging.Logger` inside `DatabaseManager`, `ReportGenerator`, and `ReportFileHelper` rather than raw `System.err`, ensuring zero unhandled silent crashes.
