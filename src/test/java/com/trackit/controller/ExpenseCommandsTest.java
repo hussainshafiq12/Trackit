@@ -46,4 +46,27 @@ class ExpenseCommandsTest {
         command.undo();
         assertTrue(expenseManager.getAllExpenses(TEST_USER).isEmpty(), "Undo must remove added expense");
     }
+
+    @Test
+    @DisplayName("EditExpenseCommand should update existing expense on execute and restore original on undo")
+    void testEditExpenseCommandExecuteUndoAndDescription() {
+        Expense original = new Expense("FOOD", 20.00, "Lunch", LocalDate.now(), TEST_USER);
+        Expense updated = new Expense("TRANSPORTATION", 35.75, "Taxi Ride", LocalDate.now(), TEST_USER);
+        expenseManager.addExpense(TEST_USER, original);
+
+        EditExpenseCommand command = new EditExpenseCommand(expenseManager, TEST_USER, original, updated);
+        command.execute();
+
+        ArrayList<Expense> afterEdit = expenseManager.getAllExpenses(TEST_USER);
+        assertEquals(1, afterEdit.size());
+        assertEquals("TRANSPORTATION", afterEdit.get(0).getCategory());
+        assertEquals(35.75, afterEdit.get(0).getAmount(), 0.001);
+        assertEquals("Edit expense: FOOD -> TRANSPORTATION", command.getDescription());
+
+        command.undo();
+        ArrayList<Expense> afterUndo = expenseManager.getAllExpenses(TEST_USER);
+        assertEquals(1, afterUndo.size());
+        assertEquals("FOOD", afterUndo.get(0).getCategory());
+        assertEquals(20.00, afterUndo.get(0).getAmount(), 0.001);
+    }
 }
