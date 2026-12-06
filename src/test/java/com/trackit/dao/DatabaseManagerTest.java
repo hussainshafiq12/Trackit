@@ -203,4 +203,25 @@ class DatabaseManagerTest {
         dbManager.saveData("test_post_error_key", "HealthyValue");
         assertEquals("HealthyValue", dbManager.loadData("test_post_error_key", String.class));
     }
+
+    @Test
+    @DisplayName("Should release writeLock in finally block when persistence serialization throws")
+    void testWriteLockReleasedAfterSerializationFailure() throws Exception {
+        // Non-serializable object triggers DataPersistenceException while holding writeLock
+        Object nonSerializable = new Object();
+        assertThrows(DataPersistenceException.class,
+                () -> dbManager.saveData("test_unserializable_key", nonSerializable));
+
+        // Another thread must acquire writeLock and readLock immediately without deadlock
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            Future<String> future = executor.submit(() -> {
+                dbManager.saveData("test_post_error_key", "PostFailureWrite");
+                return dbManager.loadData("test_post_error_key", String.class);
+            });
+            assertEquals("PostFailureWrite", future.get(3, TimeUnit.SECONDS));
+        } finally {
+            executor.shutdownNow();
+        }
+    }
 }
