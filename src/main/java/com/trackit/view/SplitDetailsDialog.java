@@ -52,9 +52,11 @@ public class SplitDetailsDialog extends JDialog {
         panel.setBorder(new EmptyBorder(0, 0, 10, 0));
         
         // Title
-        JLabel titleLabel = new JLabel("💰 Split Expense Breakdown");
+        JLabel titleLabel = new JLabel("Split Expense Breakdown",
+                IconFactory.create(IconFactory.IconType.WALLET, 20, UITheme.PRIMARY_COLOR), SwingConstants.LEFT);
+        titleLabel.setIconTextGap(10);
         titleLabel.setFont(UITheme.FONT_TITLE);
-        titleLabel.setForeground(UITheme.PRIMARY_COLOR);
+        titleLabel.setForeground(UITheme.TEXT_DARK);
         titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         
         // Expense Info

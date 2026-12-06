@@ -36,8 +36,10 @@ public class ChartsDashboardPanel extends JPanel {
     
     private void initializeUI() {
         // Title
-        JLabel titleLabel = new JLabel("📊 Expense Analytics");
-        titleLabel.setFont(new Font("Roboto", Font.BOLD, 26));
+        JLabel titleLabel = new JLabel("Expense Analytics",
+                IconFactory.create(IconFactory.IconType.ANALYTICS, 22, UITheme.PRIMARY_COLOR), SwingConstants.LEFT);
+        titleLabel.setIconTextGap(10);
+        titleLabel.setFont(UITheme.FONT_TITLE);
         titleLabel.setForeground(UITheme.TEXT_DARK);
         add(titleLabel, BorderLayout.NORTH);
         
@@ -61,13 +63,14 @@ public class ChartsDashboardPanel extends JPanel {
     }
     
     private UITheme.RoundedPanel createChartCard(String title, JPanel chartPanel) {
-        UITheme.RoundedPanel card = new UITheme.RoundedPanel(15, Color.WHITE);
-        card.setLayout(new BorderLayout(0, 10));
-        card.setBorder(new EmptyBorder(15, 15, 15, 15));
-        
+        UITheme.RoundedPanel card = new UITheme.RoundedPanel(14, Color.WHITE, UITheme.BORDER_COLOR);
+        card.setLayout(new BorderLayout(0, 12));
+        card.setBorder(new EmptyBorder(18, 20, 18, 20));
+        chartPanel.setOpaque(false);
+
         JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(UITheme.FONT_BOLD);
-        titleLabel.setForeground(UITheme.PRIMARY_COLOR);
+        titleLabel.setFont(UITheme.FONT_SUBTITLE);
+        titleLabel.setForeground(UITheme.TEXT_DARK);
         card.add(titleLabel, BorderLayout.NORTH);
         
         card.add(chartPanel, BorderLayout.CENTER);
@@ -124,9 +127,9 @@ public class ChartsDashboardPanel extends JPanel {
                               (int) startAngle, (int) arcAngle);
                     
                     // Legend
-                    g2.fillRect(10, legendY, 15, 15);
+                    g2.fillRoundRect(10, legendY, 14, 14, 4, 4);
                     g2.setColor(UITheme.TEXT_DARK);
-                    g2.setFont(new Font("Roboto", Font.PLAIN, 13));
+                    g2.setFont(new Font(UITheme.FONT_FAMILY, Font.PLAIN, 13));
                     g2.drawString(entry.getKey() + String.format(" (%.1f%%)", percentage), 
                                  30, legendY + 12);
                     
@@ -167,7 +170,7 @@ public class ChartsDashboardPanel extends JPanel {
                 int startY = 30;
                 int maxBarWidth = getWidth() - 150;
                 
-                g2.setFont(new Font("Roboto", Font.PLAIN, 13));
+                g2.setFont(new Font(UITheme.FONT_FAMILY, Font.PLAIN, 13));
                 
                 for (int i = 0; i < topCategories.size(); i++) {
                     Map.Entry<String, Double> entry = topCategories.get(i);
@@ -247,13 +250,13 @@ public class ChartsDashboardPanel extends JPanel {
                     
                     // Draw month label
                     g2.setColor(UITheme.TEXT_MUTED);
-                    g2.setFont(new Font("Roboto", Font.PLAIN, 10));
+                    g2.setFont(new Font(UITheme.FONT_FAMILY, Font.PLAIN, 10));
                     String monthLabel = entry.getKey().substring(5, 7); // Get month part
                     g2.drawString(monthLabel, x - 10, getHeight() - padding + 20);
                     
                     // Draw value
                     g2.setColor(UITheme.TEXT_DARK);
-                    g2.setFont(new Font("Roboto", Font.BOLD, 10));
+                    g2.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 10));
                     g2.drawString(String.format("$%.0f", entry.getValue()), x - 15, y - 10);
                     
                     g2.setColor(UITheme.PRIMARY_COLOR);
@@ -268,13 +271,15 @@ public class ChartsDashboardPanel extends JPanel {
      * Create summary statistics card with dynamic updates
      */
     private UITheme.RoundedPanel createSummaryCard() {
-        UITheme.RoundedPanel card = new UITheme.RoundedPanel(15, Color.WHITE);
-        card.setLayout(new BorderLayout(0, 15));
-        card.setBorder(new EmptyBorder(20, 20, 20, 20));
+        UITheme.RoundedPanel card = new UITheme.RoundedPanel(14, Color.WHITE, UITheme.BORDER_COLOR);
+        card.setLayout(new BorderLayout(0, 14));
+        card.setBorder(new EmptyBorder(18, 20, 18, 20));
         
-        JLabel titleLabel = new JLabel("📊 Quick Stats");
-        titleLabel.setFont(new Font("Roboto", Font.BOLD, 16));
-        titleLabel.setForeground(UITheme.PRIMARY_COLOR);
+        JLabel titleLabel = new JLabel("Quick Summary",
+                IconFactory.create(IconFactory.IconType.ANALYTICS, 16, UITheme.PRIMARY_COLOR), SwingConstants.LEFT);
+        titleLabel.setIconTextGap(8);
+        titleLabel.setFont(UITheme.FONT_SUBTITLE);
+        titleLabel.setForeground(UITheme.TEXT_DARK);
         card.add(titleLabel, BorderLayout.NORTH);
         
         JPanel statsPanel = new JPanel() {
@@ -291,13 +296,13 @@ public class ChartsDashboardPanel extends JPanel {
                 double max = expenses.stream().mapToDouble(Expense::getAmount).max().orElse(0);
                 long count = expenses.size();
                 
-                add(createStatRow("💰 Total Expenses", String.format("$%.2f", total)));
+                add(createStatRow("Total Expenses", String.format("$%.2f", total), IconFactory.IconType.ANALYTICS));
                 add(Box.createVerticalStrut(12));
-                add(createStatRow("📊 Average", String.format("$%.2f", average)));
+                add(createStatRow("Average Transaction", String.format("$%.2f", average), IconFactory.IconType.BUDGET));
                 add(Box.createVerticalStrut(12));
-                add(createStatRow("📈 Highest", String.format("$%.2f", max)));
+                add(createStatRow("Highest Expense", String.format("$%.2f", max), IconFactory.IconType.CALENDAR));
                 add(Box.createVerticalStrut(12));
-                add(createStatRow("🔢 Count", String.valueOf(count)));
+                add(createStatRow("Transaction Count", String.valueOf(count), IconFactory.IconType.HASH));
                 
                 revalidate();
             }
@@ -309,18 +314,19 @@ public class ChartsDashboardPanel extends JPanel {
         return card;
     }
     
-    private JPanel createStatRow(String label, String value) {
+    private JPanel createStatRow(String label, String value, IconFactory.IconType iconType) {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Color.WHITE);
-        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 35));
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
         
-        JLabel labelComp = new JLabel(label);
-        labelComp.setFont(new Font("Roboto", Font.PLAIN, 14));
+        JLabel labelComp = new JLabel(label, IconFactory.create(iconType, 15, UITheme.TEXT_MUTED), SwingConstants.LEFT);
+        labelComp.setIconTextGap(8);
+        labelComp.setFont(UITheme.FONT_REGULAR);
         labelComp.setForeground(UITheme.TEXT_MUTED);
         
         JLabel valueComp = new JLabel(value);
-        valueComp.setFont(new Font("Roboto", Font.BOLD, 16));
-        valueComp.setForeground(UITheme.PRIMARY_COLOR);
+        valueComp.setFont(UITheme.FONT_SUBTITLE);
+        valueComp.setForeground(UITheme.TEXT_DARK);
         
         panel.add(labelComp, BorderLayout.WEST);
         panel.add(valueComp, BorderLayout.EAST);
@@ -330,7 +336,7 @@ public class ChartsDashboardPanel extends JPanel {
     
     private void drawNoDataMessage(Graphics2D g2, String message) {
         g2.setColor(UITheme.TEXT_MUTED);
-        g2.setFont(new Font("Roboto", Font.PLAIN, 14));
+        g2.setFont(UITheme.FONT_REGULAR);
         FontMetrics fm = g2.getFontMetrics();
         int x = (getWidth() - fm.stringWidth(message)) / 2;
         int y = getHeight() / 2;

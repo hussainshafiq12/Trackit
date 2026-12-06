@@ -78,63 +78,69 @@ public class PersonalPanel extends JPanel {
         avgLabel = new JLabel("$0.00");
         maxLabel = new JLabel("$0.00");
 
-        panel.add(createStatCard("Total Expenses", totalLabel, UITheme.PRIMARY_COLOR));
-        panel.add(createStatCard("Average Spend", avgLabel, UITheme.SUCCESS));
-        panel.add(createStatCard("Highest Spend", maxLabel, UITheme.DANGER));
+        panel.add(createStatCard("Total Expenses", totalLabel,
+                IconFactory.IconType.ANALYTICS, UITheme.PRIMARY_COLOR, UITheme.PRIMARY_SOFT));
+        panel.add(createStatCard("Average Spend", avgLabel,
+                IconFactory.IconType.BUDGET, UITheme.ACCENT_COLOR, UITheme.ACCENT_SOFT));
+        panel.add(createStatCard("Highest Spend", maxLabel,
+                IconFactory.IconType.CALENDAR, UITheme.WARNING, UITheme.WARNING_SOFT));
 
         return panel;
     }
 
-    private JPanel createStatCard(String title, JLabel valueLabel, Color accent) {
-        UITheme.RoundedPanel card = new UITheme.RoundedPanel(15, Color.WHITE);
-        card.setLayout(new BorderLayout());
-        card.setBorder(new EmptyBorder(20, 25, 20, 25));
+    private JPanel createStatCard(String title, JLabel valueLabel,
+            IconFactory.IconType iconType, Color iconColor, Color badgeBg) {
+        UITheme.RoundedPanel card = new UITheme.RoundedPanel(14, Color.WHITE, UITheme.BORDER_COLOR);
+        card.setLayout(new BorderLayout(0, 10));
+        card.setBorder(new EmptyBorder(18, 22, 18, 22));
+
+        JPanel topRow = new JPanel(new BorderLayout());
+        topRow.setOpaque(false);
 
         JLabel titleLbl = new JLabel(title);
-        titleLbl.setFont(UITheme.FONT_BOLD);
+        titleLbl.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 13));
         titleLbl.setForeground(UITheme.TEXT_MUTED);
 
-        valueLabel.setFont(UITheme.FONT_HUGE); // Uses the large font defined in UITheme
+        JLabel badge = new JLabel(IconFactory.createBadged(iconType, 32, 16, iconColor, badgeBg, 8));
+
+        topRow.add(titleLbl, BorderLayout.WEST);
+        topRow.add(badge, BorderLayout.EAST);
+
+        valueLabel.setFont(UITheme.FONT_HUGE);
         valueLabel.setForeground(UITheme.TEXT_DARK);
 
-        // Decorative line
-        JPanel bar = new JPanel();
-        bar.setBackground(accent);
-        bar.setPreferredSize(new Dimension(40, 4));
-
-        JPanel content = new JPanel(new BorderLayout());
-        content.setOpaque(false);
-        content.add(titleLbl, BorderLayout.NORTH);
-        content.add(valueLabel, BorderLayout.CENTER);
-        content.add(bar, BorderLayout.SOUTH);
-
-        card.add(content, BorderLayout.CENTER);
+        card.add(topRow, BorderLayout.NORTH);
+        card.add(valueLabel, BorderLayout.CENTER);
         return card;
     }
 
     private JPanel createTableSection() {
-        UITheme.RoundedPanel panel = new UITheme.RoundedPanel(15, Color.WHITE);
+        UITheme.RoundedPanel panel = new UITheme.RoundedPanel(14, Color.WHITE, UITheme.BORDER_COLOR);
         panel.setLayout(new BorderLayout());
-        panel.setBorder(new EmptyBorder(20, 20, 20, 20));
+        panel.setBorder(new EmptyBorder(20, 22, 20, 22));
 
         // --- Toolbar ---
-        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         toolbar.setBackground(Color.WHITE);
-        toolbar.setBorder(new EmptyBorder(0, 0, 15, 0));
+        toolbar.setBorder(new EmptyBorder(0, 0, 14, 0));
 
-        JLabel filterLbl = new JLabel("Filter:");
-        filterLbl.setFont(UITheme.FONT_BOLD);
-        
+        JLabel filterLbl = new JLabel("Filter");
+        filterLbl.setFont(UITheme.FONT_CAPTION);
+        filterLbl.setForeground(UITheme.TEXT_MUTED);
+
         filterCategoryBox = new JComboBox<>(new String[]{"All Categories"});
-        filterCategoryBox.setBackground(Color.WHITE);
+        UITheme.styleComboBox(filterCategoryBox);
+        filterCategoryBox.setPreferredSize(new Dimension(160, 36));
         filterCategoryBox.addActionListener(e -> {
             if (!isUpdatingComboBox) filterByCategory();
         });
 
         JButton resetBtn = UITheme.createSecondaryButton("Reset");
+        resetBtn.setIcon(IconFactory.create(IconFactory.IconType.RESET, 14, UITheme.TEXT_SECONDARY));
         resetBtn.addActionListener(e -> resetFilter());
-        
+
         JButton sortBtn = UITheme.createSecondaryButton("Sort Amount");
+        sortBtn.setIcon(IconFactory.create(IconFactory.IconType.ANALYTICS, 14, UITheme.TEXT_SECONDARY));
         sortBtn.addActionListener(e -> sortByAmount());
 
         toolbar.add(filterLbl);
@@ -143,13 +149,15 @@ public class PersonalPanel extends JPanel {
         toolbar.add(sortBtn);
 
         // Right side buttons
-        JPanel rightActions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel rightActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         rightActions.setOpaque(false);
-        
+
         JButton editBtn = UITheme.createSecondaryButton("Edit Selected");
+        editBtn.setIcon(IconFactory.create(IconFactory.IconType.EDIT, 14, UITheme.TEXT_DARK));
         editBtn.addActionListener(e -> editSelectedExpense());
-        
-        JButton deleteBtn = UITheme.createDangerButton("Delete");
+
+        JButton deleteBtn = UITheme.createSoftDangerButton("Delete");
+        deleteBtn.setIcon(IconFactory.create(IconFactory.IconType.DELETE, 14, UITheme.DANGER));
         deleteBtn.addActionListener(e -> deleteSelectedExpense());
         
         rightActions.add(editBtn);
@@ -163,23 +171,23 @@ public class PersonalPanel extends JPanel {
         panel.add(topBar, BorderLayout.NORTH);
 
         // --- Table ---
-        tableModel = new DefaultTableModel(new String[]{"Date", "Category", "Amount", "Description", "Type", "📎"}, 0) {
+        tableModel = new DefaultTableModel(new String[]{"Date", "Category", "Amount", "Description", "Type", "Receipt"}, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
         };
 
         table = new JTable(tableModel);
         UITheme.styleTable(table);
 
+        table.getColumnModel().getColumn(1).setCellRenderer(new UITheme.PillCellRenderer(true));
+
         // Amount Color
         table.getColumnModel().getColumn(2).setCellRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
                 super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                if(!isSelected) {
-                    setForeground(UITheme.SUCCESS);
-                    setFont(UITheme.FONT_BOLD);
-                }
-                setBorder(new EmptyBorder(0, 15, 0, 15));
+                setForeground(UITheme.TEXT_DARK);
+                setFont(UITheme.FONT_BOLD);
+                setBorder(new EmptyBorder(0, 14, 0, 14));
                 return this;
             }
         });
@@ -191,14 +199,30 @@ public class PersonalPanel extends JPanel {
                 super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
                 String type = (String) value;
                 if ("Split".equals(type)) {
-                    setForeground(UITheme.PRIMARY_COLOR);
+                    setForeground(UITheme.ACCENT_COLOR);
                     setFont(UITheme.FONT_BOLD);
-                    setText("🔗 " + type + " (Click to view)");
+                    setText("Split (View)");
                 } else {
                     setForeground(UITheme.TEXT_MUTED);
                     setFont(UITheme.FONT_REGULAR);
                 }
-                setBorder(new EmptyBorder(0, 10, 0, 10));
+                setBorder(new EmptyBorder(0, 14, 0, 14));
+                return this;
+            }
+        });
+
+        // Receipt icon renderer
+        table.getColumnModel().getColumn(5).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+                super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                setText("");
+                setHorizontalAlignment(SwingConstants.CENTER);
+                if (value != null && !value.toString().isEmpty()) {
+                    setIcon(IconFactory.create(IconFactory.IconType.PAPERCLIP, 15, UITheme.PRIMARY_COLOR));
+                } else {
+                    setIcon(null);
+                }
                 return this;
             }
         });
@@ -219,23 +243,8 @@ public class PersonalPanel extends JPanel {
             }
         });
 
-        // Receipt column - clickable icon
-        table.getColumnModel().getColumn(5).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                String receipt = (String) value;
-                if (receipt != null && !receipt.isEmpty()) {
-                    setForeground(UITheme.PRIMARY_COLOR);
-                    setFont(new Font("SansSerif", Font.PLAIN, 16));
-                    setHorizontalAlignment(SwingConstants.CENTER);
-                } else {
-                    setText("");
-                }
-                return this;
-            }
-        });
-        table.getColumnModel().getColumn(5).setMaxWidth(40);
+        table.getColumnModel().getColumn(5).setMaxWidth(76);
+        table.getColumnModel().getColumn(5).setPreferredWidth(72);
 
         // Add mouse listener for showing split details and receipts on click
         table.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -310,7 +319,7 @@ public class PersonalPanel extends JPanel {
                 String.format("$%.2f", exp.getAmount()),
                 exp.getDescription(),
                 exp.isSplit() ? "Split" : "Personal",
-                exp.hasReceipt() ? "📎" : ""
+                exp.hasReceipt() ? "Attached" : ""
             });
         }
     }
@@ -424,9 +433,9 @@ public class PersonalPanel extends JPanel {
         container.setBackground(UITheme.BG_COLOR);
         container.setPreferredSize(new Dimension(320, 0));
         
-        UITheme.RoundedPanel panel = new UITheme.RoundedPanel(15, Color.WHITE);
+        UITheme.RoundedPanel panel = new UITheme.RoundedPanel(14, Color.WHITE, UITheme.BORDER_COLOR);
         panel.setLayout(new BorderLayout(0, 10));
-        panel.setBorder(new EmptyBorder(15, 15, 15, 15));
+        panel.setBorder(new EmptyBorder(18, 18, 18, 18));
         
         // Header with settings button
         JPanel headerPanel = new JPanel(new BorderLayout());
@@ -436,13 +445,9 @@ public class PersonalPanel extends JPanel {
         titleLabel.setFont(UITheme.FONT_SUBTITLE);
         titleLabel.setForeground(UITheme.TEXT_DARK);
         
-        JButton settingsBtn = new JButton("⚙");
-        settingsBtn.setFont(new Font("SansSerif", Font.PLAIN, 18));
-        settingsBtn.setForeground(UITheme.PRIMARY_COLOR);
-        settingsBtn.setBorderPainted(false);
-        settingsBtn.setContentAreaFilled(false);
-        settingsBtn.setFocusPainted(false);
-        settingsBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        JButton settingsBtn = UITheme.createSecondaryButton("Configure");
+        settingsBtn.setIcon(IconFactory.create(IconFactory.IconType.SETTINGS, 14, UITheme.TEXT_SECONDARY));
+        settingsBtn.setBorder(new EmptyBorder(5, 10, 5, 10));
         settingsBtn.setToolTipText("Budget Settings");
         settingsBtn.addActionListener(e -> openBudgetSettings());
         

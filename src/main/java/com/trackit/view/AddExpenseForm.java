@@ -136,7 +136,8 @@ public class AddExpenseForm extends JDialog {
         JPanel leftActions = new JPanel(new FlowLayout(FlowLayout.LEFT));
         leftActions.setOpaque(false);
         
-        attachReceiptBtn = UITheme.createSecondaryButton("📎 Attach Receipt");
+        attachReceiptBtn = UITheme.createSecondaryButton("Attach Receipt");
+        attachReceiptBtn.setIcon(IconFactory.create(IconFactory.IconType.PAPERCLIP, 14, UITheme.TEXT_SECONDARY));
         attachReceiptBtn.addActionListener(e -> attachReceipt());
         
         receiptLabel = new JLabel("");
@@ -274,8 +275,9 @@ public class AddExpenseForm extends JDialog {
         if (result == JFileChooser.APPROVE_OPTION) {
             java.io.File selectedFile = fileChooser.getSelectedFile();
             receiptFilePath = selectedFile.getAbsolutePath();
-            receiptLabel.setText("✓ " + selectedFile.getName());
-            attachReceiptBtn.setText("📎 Change Receipt");
+            receiptLabel.setText(selectedFile.getName());
+            receiptLabel.setIcon(IconFactory.create(IconFactory.IconType.CHECK, 13, UITheme.SUCCESS));
+            attachReceiptBtn.setText("Change Receipt");
         }
     }
 

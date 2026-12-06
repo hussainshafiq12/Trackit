@@ -35,9 +35,10 @@ public class SignupView extends JDialog {
         setContentPane(mainContainer);
         
         // Create the Card
-        UITheme.RoundedPanel card = new UITheme.RoundedPanel(20, Color.WHITE);
+        UITheme.RoundedPanel card = new UITheme.RoundedPanel(18, Color.WHITE, UITheme.BORDER_COLOR);
         card.setLayout(new GridBagLayout());
-        card.setPreferredSize(new Dimension(400, 620));
+        card.setBorder(new EmptyBorder(24, 28, 22, 28));
+        card.setPreferredSize(new Dimension(410, 620));
         
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -49,7 +50,7 @@ public class SignupView extends JDialog {
         gbc.insets = new Insets(0, 0, 5, 0);
         JLabel title = new JLabel("Create Account");
         title.setFont(UITheme.FONT_TITLE);
-        title.setForeground(UITheme.PRIMARY_COLOR);
+        title.setForeground(UITheme.TEXT_DARK);
         title.setHorizontalAlignment(SwingConstants.CENTER);
         card.add(title, gbc);
 
@@ -91,8 +92,8 @@ public class SignupView extends JDialog {
         
         gbc.gridy = 7;
         gbc.insets = new Insets(0, 0, 15, 0);
-        passwordField = new JPasswordField(); // Manual styling since helper removed
-        stylePasswordField(passwordField);
+        passwordField = UITheme.createStyledPasswordField();
+        passwordField.setPreferredSize(new Dimension(340, 40));
         card.add(passwordField, gbc);
 
         // Confirm Password
@@ -102,8 +103,8 @@ public class SignupView extends JDialog {
         
         gbc.gridy = 9;
         gbc.insets = new Insets(0, 0, 25, 0);
-        confirmPasswordField = new JPasswordField();
-        stylePasswordField(confirmPasswordField);
+        confirmPasswordField = UITheme.createStyledPasswordField();
+        confirmPasswordField.setPreferredSize(new Dimension(340, 40));
         card.add(confirmPasswordField, gbc);
 
         // --- Buttons ---
@@ -129,18 +130,9 @@ public class SignupView extends JDialog {
     
     private JLabel createLabel(String text) {
         JLabel lbl = new JLabel(text);
-        lbl.setFont(UITheme.FONT_BOLD);
+        lbl.setFont(UITheme.FONT_CAPTION);
         lbl.setForeground(UITheme.TEXT_DARK);
         return lbl;
-    }
-    
-    private void stylePasswordField(JPasswordField field) {
-        field.setFont(UITheme.FONT_REGULAR);
-        field.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(UITheme.BORDER_COLOR, 1),
-            BorderFactory.createEmptyBorder(8, 10, 8, 10)
-        ));
-        field.setPreferredSize(new Dimension(340, 40));
     }
 
     private void signup() {

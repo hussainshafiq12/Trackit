@@ -137,7 +137,8 @@ public class GroupPanel extends JDialog {
         JButton addExpBtn = UITheme.createSecondaryButton("Add Shared Expense");
         addExpBtn.addActionListener(e -> addSharedExpense());
         
-        JButton settleBtn = UITheme.createSecondaryButton("💸 Optimize Settlement");
+        JButton settleBtn = UITheme.createSecondaryButton("Optimize Settlement");
+        settleBtn.setIcon(IconFactory.create(IconFactory.IconType.RECURRING, 14, UITheme.PRIMARY_COLOR));
         settleBtn.addActionListener(e -> optimizeSettlement());
         
         JButton reportBtn = UITheme.createSecondaryButton("Report");

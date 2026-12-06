@@ -74,9 +74,11 @@ public class SettlementDialog extends JDialog {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setOpaque(false);
         
-        JLabel titleLabel = new JLabel("💸 Optimized Settlement Plan");
+        JLabel titleLabel = new JLabel("Optimized Settlement Plan",
+                IconFactory.create(IconFactory.IconType.WALLET, 20, UITheme.PRIMARY_COLOR), SwingConstants.LEFT);
+        titleLabel.setIconTextGap(10);
         titleLabel.setFont(UITheme.FONT_TITLE);
-        titleLabel.setForeground(UITheme.PRIMARY_COLOR);
+        titleLabel.setForeground(UITheme.TEXT_DARK);
         
         JLabel subtitleLabel = new JLabel("Minimal transactions to settle all balances");
         subtitleLabel.setFont(UITheme.FONT_REGULAR);

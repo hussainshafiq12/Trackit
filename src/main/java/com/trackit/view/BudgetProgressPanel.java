@@ -29,9 +29,11 @@ public class BudgetProgressPanel extends JPanel {
     
     private void buildUI() {
         // Title
-        JLabel titleLabel = new JLabel("📊 Budget Tracker");
+        JLabel titleLabel = new JLabel("Budget Tracker",
+                IconFactory.create(IconFactory.IconType.BUDGET, 16, UITheme.PRIMARY_COLOR), SwingConstants.LEFT);
+        titleLabel.setIconTextGap(8);
         titleLabel.setFont(UITheme.FONT_BOLD);
-        titleLabel.setForeground(UITheme.PRIMARY_COLOR);
+        titleLabel.setForeground(UITheme.TEXT_DARK);
         titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(titleLabel);
         add(Box.createVerticalStrut(15));

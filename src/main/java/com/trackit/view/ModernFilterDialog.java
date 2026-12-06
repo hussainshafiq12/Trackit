@@ -32,23 +32,29 @@ public class ModernFilterDialog extends JDialog {
         super(owner, "Filter Expenses", true);
         this.onApplyCallback = onApplyCallback;
 
-        setLayout(new BorderLayout(16, 16));
-        setSize(420, 480);
+        setLayout(new BorderLayout(0, 0));
+        getContentPane().setBackground(Color.WHITE);
+        setSize(440, 490);
         setLocationRelativeTo(owner);
         setResizable(false);
 
         // Header Panel
-        JPanel headerPanel = new JPanel(new BorderLayout());
+        JPanel headerPanel = new JPanel(new BorderLayout(0, 4));
         headerPanel.setBackground(new Color(248, 250, 252));
-        headerPanel.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        headerPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER_COLOR),
+                BorderFactory.createEmptyBorder(16, 22, 16, 22)
+        ));
 
-        JLabel titleLabel = new JLabel("Filter Transactions");
-        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        titleLabel.setForeground(new Color(15, 23, 42));
+        JLabel titleLabel = new JLabel("Filter Transactions",
+                IconFactory.create(IconFactory.IconType.FILTER, 18, UITheme.PRIMARY_COLOR), SwingConstants.LEFT);
+        titleLabel.setIconTextGap(10);
+        titleLabel.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 18));
+        titleLabel.setForeground(UITheme.TEXT_DARK);
 
-        JLabel subLabel = new JLabel("Narrow down expenses across multiple parameters");
-        subLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        subLabel.setForeground(new Color(100, 116, 139));
+        JLabel subLabel = new JLabel("Narrow down expenses across date, category, amount, and keyword");
+        subLabel.setFont(UITheme.FONT_SMALL);
+        subLabel.setForeground(UITheme.TEXT_MUTED);
 
         headerPanel.add(titleLabel, BorderLayout.NORTH);
         headerPanel.add(subLabel, BorderLayout.SOUTH);
@@ -56,14 +62,16 @@ public class ModernFilterDialog extends JDialog {
 
         // Form Fields Panel
         JPanel formPanel = new JPanel(new GridLayout(6, 2, 12, 12));
-        formPanel.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        formPanel.setBackground(Color.WHITE);
+        formPanel.setBorder(BorderFactory.createEmptyBorder(18, 22, 14, 22));
 
-        startDateField = new JTextField();
+        startDateField = UITheme.createStyledTextField();
         startDateField.setToolTipText("Format: YYYY-MM-DD");
-        endDateField = new JTextField();
+        endDateField = UITheme.createStyledTextField();
         endDateField.setToolTipText("Format: YYYY-MM-DD");
 
         categoryCombo = new JComboBox<>();
+        UITheme.styleComboBox(categoryCombo);
         categoryCombo.addItem("ALL CATEGORIES");
         for (ExpenseCategory cat : ExpenseCategory.values()) {
             categoryCombo.addItem(cat.name());
@@ -71,33 +79,34 @@ public class ModernFilterDialog extends JDialog {
 
         minAmountSpinner = new JSpinner(new SpinnerNumberModel(0.0, 0.0, MAX_AMOUNT_LIMIT, 10.0));
         maxAmountSpinner = new JSpinner(new SpinnerNumberModel(MAX_AMOUNT_LIMIT, 0.0, MAX_AMOUNT_LIMIT, 10.0));
-        keywordField = new JTextField();
+        keywordField = UITheme.createStyledTextField();
 
-        formPanel.add(new JLabel("Start Date (YYYY-MM-DD):"));
+        formPanel.add(createFilterFieldLabel("Start Date (YYYY-MM-DD)"));
         formPanel.add(startDateField);
-        formPanel.add(new JLabel("End Date (YYYY-MM-DD):"));
+        formPanel.add(createFilterFieldLabel("End Date (YYYY-MM-DD)"));
         formPanel.add(endDateField);
-        formPanel.add(new JLabel("Category:"));
+        formPanel.add(createFilterFieldLabel("Category"));
         formPanel.add(categoryCombo);
-        formPanel.add(new JLabel("Min Amount ($):"));
+        formPanel.add(createFilterFieldLabel("Min Amount ($)"));
         formPanel.add(minAmountSpinner);
-        formPanel.add(new JLabel("Max Amount ($):"));
+        formPanel.add(createFilterFieldLabel("Max Amount ($)"));
         formPanel.add(maxAmountSpinner);
-        formPanel.add(new JLabel("Description Keyword:"));
+        formPanel.add(createFilterFieldLabel("Description Keyword"));
         formPanel.add(keywordField);
 
         add(formPanel, BorderLayout.CENTER);
 
         // Action Buttons Panel
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 16));
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 12, 20));
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 14));
+        buttonPanel.setBackground(Color.WHITE);
+        buttonPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, UITheme.BORDER_COLOR),
+                BorderFactory.createEmptyBorder(2, 22, 8, 22)
+        ));
 
-        JButton resetButton = new JButton("Reset");
-        JButton cancelButton = new JButton("Cancel");
-        JButton applyButton = new JButton("Apply Filter");
-        applyButton.setBackground(new Color(79, 70, 229));
-        applyButton.setForeground(Color.WHITE);
-        applyButton.setFocusPainted(false);
+        JButton resetButton = UITheme.createSecondaryButton("Reset");
+        JButton cancelButton = UITheme.createSecondaryButton("Cancel");
+        JButton applyButton = UITheme.createPrimaryButton("Apply Filter");
 
         resetButton.addActionListener(e -> resetFields());
         cancelButton.addActionListener(e -> dispose());
@@ -107,6 +116,13 @@ public class ModernFilterDialog extends JDialog {
         buttonPanel.add(cancelButton);
         buttonPanel.add(applyButton);
         add(buttonPanel, BorderLayout.SOUTH);
+    }
+
+    private JLabel createFilterFieldLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(UITheme.FONT_CAPTION);
+        label.setForeground(UITheme.TEXT_DARK);
+        return label;
     }
 
     private void resetFields() {

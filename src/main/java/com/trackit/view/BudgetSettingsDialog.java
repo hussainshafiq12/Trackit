@@ -45,9 +45,11 @@ public class BudgetSettingsDialog extends JDialog {
         mainPanel.setBorder(new EmptyBorder(20, 20, 20, 20));
         
         // Header
-        JLabel titleLabel = new JLabel("💰 Budget Configuration");
+        JLabel titleLabel = new JLabel("Budget Configuration",
+                IconFactory.create(IconFactory.IconType.BUDGET, 20, UITheme.PRIMARY_COLOR), SwingConstants.LEFT);
+        titleLabel.setIconTextGap(10);
         titleLabel.setFont(UITheme.FONT_TITLE);
-        titleLabel.setForeground(UITheme.PRIMARY_COLOR);
+        titleLabel.setForeground(UITheme.TEXT_DARK);
         mainPanel.add(titleLabel, BorderLayout.NORTH);
         
         // Content

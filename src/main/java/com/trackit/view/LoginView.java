@@ -30,76 +30,79 @@ public class LoginView extends JDialog {
         mainPanel.setBackground(UITheme.BG_COLOR);
         mainPanel.setBorder(new EmptyBorder(40, 40, 40, 40));
         
-        // Use the new RoundedPanel from the latest UITheme
-        UITheme.RoundedPanel card = new UITheme.RoundedPanel(20, Color.WHITE);
+        UITheme.RoundedPanel card = new UITheme.RoundedPanel(18, Color.WHITE, UITheme.BORDER_COLOR);
         card.setLayout(new GridBagLayout());
-        card.setPreferredSize(new Dimension(380, 450));
+        card.setBorder(new EmptyBorder(32, 34, 30, 34));
+        card.setPreferredSize(new Dimension(400, 490));
         
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(0, 0, 20, 0); 
+        gbc.insets = new Insets(0, 0, 14, 0); 
         gbc.gridx = 0;
         
-        // Header
+        // Header with Brand Mark
         gbc.gridy = 0;
-        JLabel title = new JLabel("Welcome Back");
+        JLabel brandBadge = new JLabel(IconFactory.createBadged(
+                IconFactory.IconType.BRAND_LOGO, 48, 26,
+                UITheme.PRIMARY_COLOR, UITheme.PRIMARY_SOFT, 14));
+        brandBadge.setHorizontalAlignment(SwingConstants.CENTER);
+        card.add(brandBadge, gbc);
+
+        gbc.gridy = 1;
+        gbc.insets = new Insets(4, 0, 4, 0);
+        JLabel title = new JLabel("Welcome back to Trackit");
         title.setFont(UITheme.FONT_TITLE);
-        title.setForeground(UITheme.PRIMARY_COLOR);
+        title.setForeground(UITheme.TEXT_DARK);
         title.setHorizontalAlignment(SwingConstants.CENTER);
         card.add(title, gbc);
         
-        gbc.gridy = 1;
-        JLabel sub = new JLabel("Enter your details to sign in");
-        sub.setFont(UITheme.FONT_REGULAR);
-        // Updated to use TEXT_MUTED instead of TEXT_SECONDARY
+        gbc.gridy = 2;
+        gbc.insets = new Insets(0, 0, 22, 0);
+        JLabel sub = new JLabel("Sign in to manage your personal finances");
+        sub.setFont(UITheme.FONT_SMALL);
         sub.setForeground(UITheme.TEXT_MUTED);
         sub.setHorizontalAlignment(SwingConstants.CENTER);
         card.add(sub, gbc);
 
         // Inputs
-        gbc.gridy = 2;
-        gbc.insets = new Insets(20, 0, 8, 0);
+        gbc.gridy = 3;
+        gbc.insets = new Insets(4, 0, 6, 0);
         JLabel lblUser = new JLabel("Username");
-        lblUser.setFont(UITheme.FONT_BOLD);
+        lblUser.setFont(UITheme.FONT_CAPTION);
         lblUser.setForeground(UITheme.TEXT_DARK);
         card.add(lblUser, gbc);
         
-        gbc.gridy = 3;
-        gbc.insets = new Insets(0, 0, 15, 0);
+        gbc.gridy = 4;
+        gbc.insets = new Insets(0, 0, 14, 0);
         usernameField = UITheme.createStyledTextField();
-        usernameField.setPreferredSize(new Dimension(300, 45));
+        usernameField.setPreferredSize(new Dimension(320, 42));
         card.add(usernameField, gbc);
         
-        gbc.gridy = 4;
-        gbc.insets = new Insets(0, 0, 8, 0);
+        gbc.gridy = 5;
+        gbc.insets = new Insets(0, 0, 6, 0);
         JLabel lblPass = new JLabel("Password");
-        lblPass.setFont(UITheme.FONT_BOLD);
+        lblPass.setFont(UITheme.FONT_CAPTION);
         lblPass.setForeground(UITheme.TEXT_DARK);
         card.add(lblPass, gbc);
         
-        gbc.gridy = 5;
-        gbc.insets = new Insets(0, 0, 30, 0);
-        
-        // Manual styling for PasswordField since helper was removed
-        passwordField = new JPasswordField();
-        passwordField.setFont(UITheme.FONT_REGULAR);
-        passwordField.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(UITheme.BORDER_COLOR, 1),
-            BorderFactory.createEmptyBorder(8, 10, 8, 10)
-        ));
-        passwordField.setPreferredSize(new Dimension(300, 45));
+        gbc.gridy = 6;
+        gbc.insets = new Insets(0, 0, 22, 0);
+        passwordField = UITheme.createStyledPasswordField();
+        passwordField.setPreferredSize(new Dimension(320, 42));
+        passwordField.addActionListener(e -> attemptLogin());
         card.add(passwordField, gbc);
         
         // Buttons
-        gbc.gridy = 6;
-        gbc.insets = new Insets(0, 0, 15, 0);
+        gbc.gridy = 7;
+        gbc.insets = new Insets(0, 0, 12, 0);
         JButton loginBtn = UITheme.createPrimaryButton("Sign In");
-        loginBtn.setPreferredSize(new Dimension(300, 45));
+        loginBtn.setPreferredSize(new Dimension(320, 42));
         loginBtn.addActionListener(e -> attemptLogin());
+        getRootPane().setDefaultButton(loginBtn);
         card.add(loginBtn, gbc);
         
-        gbc.gridy = 7;
-        JButton signupBtn = new JButton("Don't have an account? Sign Up");
+        gbc.gridy = 8;
+        JButton signupBtn = new JButton("Don't have an account? Create one");
         signupBtn.setFont(UITheme.FONT_BOLD);
         signupBtn.setForeground(UITheme.PRIMARY_COLOR);
         signupBtn.setBorderPainted(false);

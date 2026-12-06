@@ -83,11 +83,13 @@ public class ReceiptViewerDialog extends JDialog {
         JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         leftPanel.setOpaque(false);
         
-        JButton zoomInBtn = UITheme.createSecondaryButton("🔍 +");
+        JButton zoomInBtn = UITheme.createSecondaryButton("Zoom In");
+        zoomInBtn.setIcon(IconFactory.create(IconFactory.IconType.ZOOM_IN, 14, UITheme.TEXT_DARK));
         zoomInBtn.setToolTipText("Zoom In (Ctrl + Mouse Wheel)");
         zoomInBtn.addActionListener(e -> zoomIn());
         
-        JButton zoomOutBtn = UITheme.createSecondaryButton("🔍 -");
+        JButton zoomOutBtn = UITheme.createSecondaryButton("Zoom Out");
+        zoomOutBtn.setIcon(IconFactory.create(IconFactory.IconType.ZOOM_OUT, 14, UITheme.TEXT_DARK));
         zoomOutBtn.setToolTipText("Zoom Out");
         zoomOutBtn.addActionListener(e -> zoomOut());
         
