@@ -1,6 +1,7 @@
 package com.trackit.controller;
 
 import com.trackit.dao.UserDAO;
+import com.trackit.exception.ValidationException;
 import com.trackit.model.User;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,13 +46,13 @@ class AuthenticationControllerTest {
     }
 
     @Test
-    @DisplayName("Should reject duplicate registration and invalid registration inputs")
+    @DisplayName("Should reject duplicate registration and invalid registration inputs with ValidationException")
     void testRegistrationValidationAndDuplicateRejection() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidationException.class,
                 () -> authController.registerUser("", "Secret123", "a@b.com"));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidationException.class,
                 () -> authController.registerUser(TEST_USER, "123", "a@b.com"));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ValidationException.class,
                 () -> authController.registerUser(TEST_USER, "Secret123", " "));
 
         assertTrue(authController.registerUser(TEST_USER, "Secret123", "a@b.com"));
