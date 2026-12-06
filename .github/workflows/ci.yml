@@ -1,0 +1,26 @@
+name: Trackit Java CI
+
+on:
+  push:
+    branches: [ develop, main, "feature/**" ]
+  pull_request:
+    branches: [ develop, main ]
+
+jobs:
+  build-and-test:
+    name: Maven Build & JUnit 5 Suite (JDK 17)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Compile and Execute JUnit 5 Automated Tests
+        run: mvn -B clean test -Djava.awt.headless=true
