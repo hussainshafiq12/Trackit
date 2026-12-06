@@ -2,12 +2,10 @@ package com.trackit.controller.report;
 
 import com.trackit.model.Expense;
 import com.trackit.model.SplitDetail;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.logging.Logger;
 
 /**
  * Personal Report Generator Implementation
@@ -15,6 +13,7 @@ import java.util.ArrayList;
  * OCP: Extends functionality without modifying interface
  */
 public class PersonalReportGenerator implements ReportGenerator {
+    private static final Logger LOGGER = Logger.getLogger(PersonalReportGenerator.class.getName());
     private String username;
     private ArrayList<Expense> expenses;
     private String reportContent;
@@ -143,14 +142,7 @@ public class PersonalReportGenerator implements ReportGenerator {
     @Override
     public boolean saveToFile(String filepath) {
         generate(); // Always regenerate fresh content before saving to disk
-        
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filepath))) {
-            writer.write(reportContent);
-            return true;
-        } catch (IOException e) {
-            System.err.println("Error saving report: " + e.getMessage());
-            return false;
-        }
+        return ReportFileHelper.writeUtf8File(filepath, reportContent, LOGGER, "Personal Report");
     }
     
     @Override

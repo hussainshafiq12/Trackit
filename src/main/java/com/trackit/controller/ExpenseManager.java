@@ -11,10 +11,17 @@ import java.util.stream.Collectors;
  */
 public class ExpenseManager {
 
-    private ExpenseDAO expenseDAO;
+    private final ExpenseDAO expenseDAO;
 
     public ExpenseManager() {
-        this.expenseDAO = new ExpenseDAO();
+        this(new ExpenseDAO());
+    }
+
+    /**
+     * Dependency-injection constructor supporting DAO substitution (DIP).
+     */
+    public ExpenseManager(ExpenseDAO expenseDAO) {
+        this.expenseDAO = Objects.requireNonNull(expenseDAO, "expenseDAO must not be null");
     }
 
     // --- CRUD Operations ---
@@ -90,7 +97,11 @@ public class ExpenseManager {
 
     public double calculateAverage(String username) {
         ArrayList<Expense> list = getAllExpenses(username);
-        return list.isEmpty() ? 0.0 : calculateTotal(username) / list.size();
+        if (list.isEmpty()) {
+            return 0.0;
+        }
+        double sum = list.stream().mapToDouble(Expense::getAmount).sum();
+        return sum / list.size();
     }
 
     public double getMaxExpense(String username) {

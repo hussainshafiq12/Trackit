@@ -2,13 +2,11 @@ package com.trackit.controller.report;
 
 import com.trackit.model.Group;
 import com.trackit.model.SharedExpense;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.logging.Logger;
 
 /**
  * Group Report Generator Implementation
@@ -16,6 +14,7 @@ import java.util.Map;
  * OCP: Extends functionality without modifying interface
  */
 public class GroupReportGenerator implements ReportGenerator {
+    private static final Logger LOGGER = Logger.getLogger(GroupReportGenerator.class.getName());
     private Group group;
     private ArrayList<SharedExpense> expenses;
     private Map<String, Double> balances;
@@ -113,14 +112,7 @@ public class GroupReportGenerator implements ReportGenerator {
     @Override
     public boolean saveToFile(String filepath) {
         generate(); // Always regenerate to reflect the latest group expenses or balances
-        
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filepath))) {
-            writer.write(reportContent);
-            return true;
-        } catch (IOException e) {
-            System.err.println("Error saving report: " + e.getMessage());
-            return false;
-        }
+        return ReportFileHelper.writeUtf8File(filepath, reportContent, LOGGER, "Group Report");
     }
     
     @Override
