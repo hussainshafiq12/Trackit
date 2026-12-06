@@ -69,4 +69,23 @@ class ExpenseCommandsTest {
         assertEquals("FOOD", afterUndo.get(0).getCategory());
         assertEquals(20.00, afterUndo.get(0).getAmount(), 0.001);
     }
+
+    @Test
+    @DisplayName("DeleteExpenseCommand should delete expense, restore on undo, and format description safely")
+    void testDeleteExpenseCommandExecuteUndoAndDescription() {
+        Expense target = new Expense("UTILITIES", 45.00, "Internet Bill", LocalDate.now(), TEST_USER);
+        expenseManager.addExpense(TEST_USER, target);
+
+        DeleteExpenseCommand command = new DeleteExpenseCommand(expenseManager, TEST_USER, target);
+        assertEquals("Delete expense: UTILITIES - $45.00", command.getDescription());
+
+        command.execute();
+        assertTrue(expenseManager.getAllExpenses(TEST_USER).isEmpty(), "Execute must delete expense");
+
+        command.undo();
+        ArrayList<Expense> restored = expenseManager.getAllExpenses(TEST_USER);
+        assertEquals(1, restored.size());
+        assertEquals("Internet Bill", restored.get(0).getDescription());
+        assertEquals(45.00, restored.get(0).getAmount(), 0.001);
+    }
 }
