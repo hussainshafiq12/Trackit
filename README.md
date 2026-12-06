@@ -1,10 +1,10 @@
 # Trackit — Track Every Spend
 ### Desktop Financial Management & Shared Expense Suite
-**Course:** SE423 – Software Construction and Development (Fall 2026)  
+**Course:** SE423 – Software Construction and Development × SE431 – Software Quality Assurance (Fall 2026)  
 **Institution:** Ghulam Ishaq Khan Institute of Engineering Sciences and Technology (GIKI)  
 **Instructor:** Dr. Mian Muaz Razaq  
 **Repository:** [github.com/hussainshafiq12/Trackit](https://github.com/hussainshafiq12/Trackit)  
-**Current Milestone:** Milestone 2 (Working Architecture, Design Patterns, Concurrency, and Verification Baselines)
+**Current Release:** **Milestone 3 (`v1.0.0-m3`)** — Integrated System, TDD, SOLID Refactoring, CI & SQA Verification
 
 ---
 
@@ -29,11 +29,11 @@
 mvn clean compile
 ```
 
-### 2. Execute Automated Test Suite (110 JUnit 5 Tests)
+### 2. Execute Automated Test Suite (133 JUnit 5 Tests)
 ```bash
-mvn test
+mvn -B clean test -Djava.awt.headless=true
 ```
-*Expected Result: `Tests run: 110, Failures: 0, Errors: 0, Skipped: 0` (100% pass rate in <5 seconds).*
+*Expected Result: `Tests run: 133, Failures: 0, Errors: 0, Skipped: 0` (100% pass rate in ~3–4 seconds).*
 
 ### 3. Launch the Desktop Application (Swing GUI)
 ```bash
@@ -87,41 +87,43 @@ Trackit is engineered as an offline-first, event-driven desktop container struct
 * **Backend Isolation:** `DatabaseManager` employs explicit `ReentrantReadWriteLock`: multiple readers acquire concurrent `readLock()` without blocking; mutations acquire exclusive `writeLock()` with guaranteed cleanup in `finally` blocks to eliminate race conditions and deadlocks.
 
 ### 🔄 Continuous Integration (GitHub Actions)
-* **Automated Workflow (`.github/workflows/ci.yml`):** Automatically executes `mvn -B clean test jacoco:report -Djava.awt.headless=true` on every `push` and `pull_request` targeting `develop`, `main`, and `feature/**` branches.
+* **Automated Workflow (`.github/workflows/ci.yml`):** Automatically executes `mvn -B clean test -Djava.awt.headless=true` (running all tests and `pom.xml`-bound JaCoCo reporting) on every `push` and `pull_request` targeting `develop`, `main`, and `feature/**` branches.
 * **Published Artifacts:** Uploads Surefire JUnit XML reports and JaCoCo coverage bundles (`target/site/jacoco/`) on every pipeline run.
 
 ---
 
-## 📊 Automated Verification & JaCoCo Coverage
+## 📊 Automated Verification & Actual JaCoCo Coverage
 
-* **Total Automated Tests:** 110 JUnit 5 Tests across 22 Test Classes
-* **Pass Rate:** 100% (0 Failures, 0 Errors, 0 Flaky Tests)
-* **Overall Line Coverage:** **89.6%**
-* **Overall Branch Coverage:** **85.4%**
+* **Total Automated Tests:** **133** JUnit 5 Tests across **29 Test Classes**
+* **Pass Rate:** **100%** (0 Failures, 0 Errors, 0 Skipped)
+* **Core Business-Logic Line Coverage (42 measured classes):** **84.0%** (`1,348 / 1,605` lines)
+* **Core Business-Logic Branch Coverage:** **64.6%** (`562 / 870` branches)
 
-| Package Name | Production Classes | Test Count | Line Coverage | Branch Coverage |
+| Package Name | Measured Classes | Line Coverage | Lines Covered / Total | Branch Coverage |
 | :--- | :---: | :---: | :---: | :---: |
-| `com.trackit.model` | 8 | 24 | 94.2% | 90.5% |
-| `com.trackit.controller` | 5 | 31 | 88.5% | 82.4% |
-| `com.trackit.controller.strategy` | 4 | 18 | 96.8% | 93.1% |
-| `com.trackit.controller.report` | 6 | 22 | 91.4% | 86.2% |
-| `com.trackit.dao` | 5 | 18 | 88.0% | 84.0% |
-| `com.trackit.exception` | 4 | 7 | 100.0% | 100.0% |
-| **Total Project Average** | **32** | **110** | **89.6%** | **85.4%** |
+| `com.trackit.dao` | 6 | **93.2%** | 247 / 265 | **61.1%** |
+| `com.trackit.controller.report` | 8 | **89.4%** | 311 / 348 | **62.3%** |
+| `com.trackit.controller` | 11 | **86.2%** | 436 / 506 | **70.6%** |
+| `com.trackit.controller.strategy` | 3 | **78.1%** | 75 / 96 | **62.5%** |
+| `com.trackit.exception` | 4 | **75.0%** | 12 / 16 | **100.0%** |
+| `com.trackit.model` | 10 | **71.4%** | 267 / 374 | **61.4%** |
+| **Core Business-Logic Average** | **42** | **84.0%** | **1,348 / 1,605** | **64.6%** |
 
 ---
 
-## 📑 Milestone 2 Artifact Documentation Index
+## 📑 Milestone 3 Artifact Documentation Index
 
-For in-depth evaluation and verification, please refer to the dedicated markdown reports included directly in the repository:
+For complete evaluation and audit evidence, refer directly to the synchronized markdown artifacts in this repository:
 
-| Artifact Document | Summary & Evaluation Mapping |
+| Artifact Document | Summary & Rubric Coverage |
 | :--- | :--- |
-| **[CODEBASE_AND_BUILD.md](./CODEBASE_AND_BUILD.md)** | Detailed architecture breakdown, package inventory (61 classes), build and packaging instructions, and defensive boundary validations. |
-| **[TEST_AND_VERIFICATION.md](./TEST_AND_VERIFICATION.md)** | Testing pyramid breakdown, JUnit 5 test execution logs, package-by-package JaCoCo coverage matrix, and Red-Green-Refactor commit evidence (`07e4956` $\rightarrow$ `4f6c3ab` $\rightarrow$ `090f33d`). |
-| **[REPOSITORY_AND_PROCESS.md](./REPOSITORY_AND_PROCESS.md)** | GitFlow branching strategy, Conventional Commit conventions, 5 reviewed Pull Requests with peer review discussion logs, branch protection rules, and future PR lifecycle scaling note. |
-| **[AI_USAGE_LOG.md](./AI_USAGE_LOG.md)** | Official AI Usage Log conforming strictly to Section 9 of the Joint Project Guidelines (Gemini 3.8 Flash, prompts, adopted code, team modifications, and verification proofs). |
-| **[report.tex](../report.tex)** | Master LaTeX source code for the formal 22-page Milestone 2 Academic Technical Report. |
+| **[CODEBASE_AND_BUILD.md](./CODEBASE_AND_BUILD.md)** | 4-tier architecture breakdown, complete inventory (62 production classes), `ReportFileHelper` / DI details, and build/security defenses. |
+| **[TEST_AND_VERIFICATION.md](./TEST_AND_VERIFICATION.md)** | Testing pyramid (133 tests), exact `jacoco.csv` metrics (84.0% line / 64.6% branch), and TDD bug-fix commit trail (`608cd0d`). |
+| **[REFACTORING_AND_CI_EVIDENCE.md](./REFACTORING_AND_CI_EVIDENCE.md)** | Before/after evidence of 3 refactored code smells (`BudgetManager`, DAO DI + `calculateAverage()`, `ReportFileHelper`), fault-recovery proofs, and GitHub CI runs. |
+| **[REPOSITORY_AND_PROCESS.md](./REPOSITORY_AND_PROCESS.md)** | GitFlow workflow, PR #1–#10 lifecycle trace between Shafiq & Niaz, peer-review fixes, and CI quality gates. |
+| **[M3_SQA_EVIDENCE_SUMMARY.md](./M3_SQA_EVIDENCE_SUMMARY.md)** | SE431 GQM metrics with real project data, M1–M3 updated Risk Register, CAPA closure matrix, and RTM traceability. |
+| **[M3_DEMO_AND_QA_GUIDE.md](./M3_DEMO_AND_QA_GUIDE.md)** | Live demo runbook and module-by-module Q&A defense talking points for Shafiq Hussain & Niaz Ali. |
+| **[AI_USAGE_LOG.md](./AI_USAGE_LOG.md)** | Continuous AI Usage Log covering Milestones 2 & 3 (Section 9 Academic Integrity compliance). |
 
 ---
 
