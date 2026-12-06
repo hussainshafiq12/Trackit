@@ -23,7 +23,7 @@ jobs:
           cache: "maven"
 
       - name: Compile, Execute JUnit 5 Suite & Generate JaCoCo Report
-        run: mvn -B clean test jacoco:report -Djava.awt.headless=true
+        run: mvn -B clean test -Djava.awt.headless=true
 
       - name: Publish Test & Coverage Summary
         if: always()
