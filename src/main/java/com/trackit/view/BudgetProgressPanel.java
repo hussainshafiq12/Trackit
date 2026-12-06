@@ -37,7 +37,7 @@ public class BudgetProgressPanel extends JPanel {
         add(Box.createVerticalStrut(15));
         
         // Overall budget progress
-        if (budgetStatus.budget.getMonthlyBudget() > 0) {
+        if (budgetStatus.getBudget().getMonthlyBudget() > 0) {
             add(createOverallBudgetSection());
             add(Box.createVerticalStrut(15));
         } else {
