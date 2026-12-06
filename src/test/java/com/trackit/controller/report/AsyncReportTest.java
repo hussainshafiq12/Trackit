@@ -104,4 +104,34 @@ class AsyncReportTest {
         // Verify file contains the newly added expense amount ($50.00 total)
         f.delete();
     }
+
+    @Test
+    @DisplayName("Should return false cleanly when async save receives invalid or non-writable path")
+    void testAsyncSaveInvalidPathHandlesFailureGracefully() throws Exception {
+        java.util.ArrayList<Expense> list = new java.util.ArrayList<>();
+        list.add(new Expense("FOOD", 12.50, "Coffee", LocalDate.now(), "asyncFailUser"));
+
+        ReportGenerator generator = new PersonalReportGenerator("asyncFailUser", list);
+        String missingParentPath = "target/nonexistent_dir_nested/sub_dir/report.txt";
+
+        CompletableFuture<Boolean> future = generator.saveToFileAsync(missingParentPath);
+        Boolean saved = future.get(5, TimeUnit.SECONDS);
+
+        assertFalse(saved, "Invalid directory export must resolve cleanly to false without blocking");
+
+        // Verify worker pool remains healthy for subsequent async operations
+        String validPath = "target/recovered_async_report.txt";
+        assertTrue(generator.saveToFileAsync(validPath).get(5, TimeUnit.SECONDS));
+        new File(validPath).delete();
+    }
+
+    @Test
+    @DisplayName("Should handle null or blank path in saveToFileAsync without throwing exceptions")
+    void testAsyncSaveNullOrBlankPathReturnsFalse() throws Exception {
+        java.util.ArrayList<Expense> list = new java.util.ArrayList<>();
+        PersonalReportGenerator generator = new PersonalReportGenerator("user1", list);
+
+        assertFalse(generator.saveToFileAsync(null).get(3, TimeUnit.SECONDS));
+        assertFalse(generator.saveToFileAsync("   ").get(3, TimeUnit.SECONDS));
+    }
 }
