@@ -68,4 +68,44 @@ class BudgetManagerTest {
         assertEquals(200.0, byCategory.get("FOOD"), 0.001);
         assertEquals(80.0, byCategory.get("TRANSPORTATION"), 0.001);
     }
+
+    @Test
+    @DisplayName("Should classify SAFE, WARNING (80%), and EXCEEDED (100%) across monthly and category statuses")
+    void testBudgetAndCategoryAlertThresholds() {
+        Budget budget = new Budget(TEST_USER, 1000.0);
+        budget.setCategoryBudget("FOOD", 100.0);
+        budget.setCategoryBudget("TRAVEL", 200.0);
+        budget.setCategoryBudget("UTILITIES", 100.0);
+        budgetManager.saveBudget(budget);
+
+        LocalDate now = LocalDate.now();
+        ArrayList<Expense> expenses = new ArrayList<>();
+        expenses.add(new Expense("FOOD", 110.0, "Restaurant", now, TEST_USER));       // 110% -> EXCEEDED
+        expenses.add(new Expense("TRAVEL", 170.0, "Train Ticket", now, TEST_USER));   // 85%  -> WARNING
+        expenses.add(new Expense("UTILITIES", 570.0, "Annual Utility", now, TEST_USER)); // 570% -> total = 850 (85% WARNING)
+
+        BudgetManager.BudgetStatus status = budgetManager.getBudgetStatus(TEST_USER, expenses);
+        assertEquals(850.0, status.totalSpent, 0.001);
+        assertEquals(85.0, status.percentage, 0.001);
+        assertEquals("WARNING", status.alertLevel);
+
+        Map<String, BudgetManager.CategoryBudgetStatus> catStatuses = status.getCategoryStatuses();
+        assertEquals("EXCEEDED", catStatuses.get("FOOD").alertLevel);
+        assertEquals("WARNING", catStatuses.get("TRAVEL").alertLevel);
+        assertEquals(110.0, catStatuses.get("FOOD").percentage, 0.001);
+    }
+
+    @Test
+    @DisplayName("Should handle zero monthly budget safely without division by zero")
+    void testZeroBudgetEdgeCase() {
+        Budget zeroBudget = new Budget(TEST_USER, 0.0);
+        budgetManager.saveBudget(zeroBudget);
+
+        ArrayList<Expense> expenses = new ArrayList<>();
+        expenses.add(new Expense("FOOD", 50.0, "Lunch", LocalDate.now(), TEST_USER));
+
+        BudgetManager.BudgetStatus status = budgetManager.getBudgetStatus(TEST_USER, expenses);
+        assertEquals(0.0, status.percentage, 0.001);
+        assertEquals("SAFE", status.alertLevel);
+    }
 }
