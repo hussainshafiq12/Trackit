@@ -97,7 +97,11 @@ public class ExpenseManager {
 
     public double calculateAverage(String username) {
         ArrayList<Expense> list = getAllExpenses(username);
-        return list.isEmpty() ? 0.0 : calculateTotal(username) / list.size();
+        if (list.isEmpty()) {
+            return 0.0;
+        }
+        double sum = list.stream().mapToDouble(Expense::getAmount).sum();
+        return sum / list.size();
     }
 
     public double getMaxExpense(String username) {
