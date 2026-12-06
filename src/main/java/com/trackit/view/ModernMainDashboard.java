@@ -37,6 +37,8 @@ public class ModernMainDashboard extends JFrame {
     private JLabel totalExpenseLabel, monthlyExpenseLabel, weeklyExpenseLabel, countLabel;
     private JPanel contentPanel;
     private CardLayout cardLayout;
+    private final Map<String, UITheme.ModernButton> navButtons = new LinkedHashMap<>();
+    private final Map<String, IconFactory.IconType> navIconTypes = new LinkedHashMap<>();
 
     // Data
     private ArrayList<Expense> allExpenses;
@@ -61,7 +63,7 @@ public class ModernMainDashboard extends JFrame {
     private void processRecurringExpenses() {
         int generated = recurringExpenseManager.processDueRecurringExpenses(currentUser);
         if (generated > 0) {
-            System.out.println("✓ Generated " + generated + " recurring expenses");
+            System.out.println("Generated " + generated + " recurring expenses");
         }
     }
 
@@ -94,142 +96,137 @@ public class ModernMainDashboard extends JFrame {
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
         sidebar.setBackground(UITheme.SIDEBAR_COLOR);
-        sidebar.setPreferredSize(new Dimension(260, getHeight()));
-        sidebar.setBorder(new EmptyBorder(30, 20, 30, 20));
+        sidebar.setPreferredSize(new Dimension(248, getHeight()));
+        sidebar.setBorder(new EmptyBorder(26, 18, 24, 18));
 
-        // App Logo/Title with Icon
-        JPanel logoPanel = new JPanel();
-        logoPanel.setLayout(new BoxLayout(logoPanel, BoxLayout.Y_AXIS));
-        logoPanel.setOpaque(false);
-        logoPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
-        // Logo icon - Wallet is more relatable to finance/expense tracking
-        JLabel logoIcon = new JLabel("💼");
-        logoIcon.setFont(new Font("Roboto", Font.BOLD, 48));
-        logoIcon.setForeground(new Color(96, 165, 250)); // Light blue
-        logoIcon.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
+        // Brand lockup with anti-aliased vector mark
+        JPanel brandRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        brandRow.setOpaque(false);
+        brandRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        brandRow.setMaximumSize(new Dimension(220, 48));
+
+        JLabel logoBadge = new JLabel(IconFactory.createBadged(
+                IconFactory.IconType.BRAND_LOGO, 40, 22,
+                new Color(52, 211, 153), new Color(16, 185, 129, 36), 11));
+
+        JPanel brandText = new JPanel();
+        brandText.setLayout(new BoxLayout(brandText, BoxLayout.Y_AXIS));
+        brandText.setOpaque(false);
+
         JLabel appTitle = new JLabel("Trackit");
-        appTitle.setFont(new Font("Roboto", Font.BOLD, 28));
+        appTitle.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 20));
         appTitle.setForeground(Color.WHITE);
-        appTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
-        JLabel appSubtitle = new JLabel("Finance Manager");
-        appSubtitle.setFont(new Font("Roboto", Font.PLAIN, 12));
-        appSubtitle.setForeground(new Color(156, 163, 175));
-        appSubtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
-        logoPanel.add(logoIcon);
-        logoPanel.add(Box.createVerticalStrut(8));
-        logoPanel.add(appTitle);
-        logoPanel.add(Box.createVerticalStrut(5));
-        logoPanel.add(appSubtitle);
-        
-        sidebar.add(logoPanel);
-        sidebar.add(Box.createVerticalStrut(40));
 
-        // Navigation Menu
-        sidebar.add(createMenuButton("🏠 Dashboard", e -> showView("DASHBOARD")));
-        sidebar.add(Box.createVerticalStrut(8));
-        sidebar.add(createMenuButton("💳 My Expenses", e -> showView("PERSONAL")));
-        sidebar.add(Box.createVerticalStrut(8));
-        sidebar.add(createMenuButton("📊 Analytics", e -> showView("CHARTS")));
-        sidebar.add(Box.createVerticalStrut(8));
-        sidebar.add(createMenuButton("💰 Budgets", e -> openBudgetSettings()));
-        sidebar.add(Box.createVerticalStrut(8));
-        sidebar.add(createMenuButton("🔄 Recurring", e -> openRecurringExpenses()));
-        sidebar.add(Box.createVerticalStrut(8));
-        sidebar.add(createMenuButton("📄 Export Report", e -> exportReport()));
+        JLabel appSubtitle = new JLabel("Personal Finance");
+        appSubtitle.setFont(new Font(UITheme.FONT_FAMILY, Font.PLAIN, 11));
+        appSubtitle.setForeground(UITheme.SIDEBAR_MUTED);
 
+        brandText.add(appTitle);
+        brandText.add(appSubtitle);
+        brandRow.add(logoBadge);
+        brandRow.add(brandText);
+
+        sidebar.add(brandRow);
+        sidebar.add(Box.createVerticalStrut(28));
+
+        JLabel navHeader = new JLabel("WORKSPACE");
+        navHeader.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 10));
+        navHeader.setForeground(new Color(100, 116, 139));
+        navHeader.setBorder(new EmptyBorder(0, 12, 8, 0));
+        navHeader.setAlignmentX(Component.LEFT_ALIGNMENT);
+        sidebar.add(navHeader);
+
+        // Navigation Menu with Lucide-inspired vector icons & active state
+        sidebar.add(createMenuButton("DASHBOARD", "Dashboard", IconFactory.IconType.DASHBOARD, e -> showView("DASHBOARD")));
+        sidebar.add(Box.createVerticalStrut(6));
+        sidebar.add(createMenuButton("PERSONAL", "My Expenses", IconFactory.IconType.WALLET, e -> showView("PERSONAL")));
+        sidebar.add(Box.createVerticalStrut(6));
+        sidebar.add(createMenuButton("CHARTS", "Analytics", IconFactory.IconType.ANALYTICS, e -> showView("CHARTS")));
+        sidebar.add(Box.createVerticalStrut(6));
+        sidebar.add(createMenuButton(null, "Budgets", IconFactory.IconType.BUDGET, e -> openBudgetSettings()));
+        sidebar.add(Box.createVerticalStrut(6));
+        sidebar.add(createMenuButton(null, "Recurring", IconFactory.IconType.RECURRING, e -> openRecurringExpenses()));
+        sidebar.add(Box.createVerticalStrut(6));
+        sidebar.add(createMenuButton(null, "Export Report", IconFactory.IconType.EXPORT, e -> exportReport()));
+
+        setActiveNavButton("DASHBOARD");
         sidebar.add(Box.createVerticalGlue());
 
-        // User Section
+        // User Profile & Logout Footer
         JPanel userPanel = new JPanel();
         userPanel.setLayout(new BoxLayout(userPanel, BoxLayout.Y_AXIS));
         userPanel.setOpaque(false);
+        userPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        userPanel.setMaximumSize(new Dimension(220, 96));
         userPanel.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(55, 65, 81)),
-            new EmptyBorder(20, 0, 0, 0)
+            BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(31, 41, 55)),
+            new EmptyBorder(16, 6, 0, 6)
         ));
-        
-        JLabel userLabel = new JLabel("👤 " + currentUser);
+
+        JPanel userRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        userRow.setOpaque(false);
+        userRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel userAvatar = new JLabel(IconFactory.createBadged(
+                IconFactory.IconType.USER, 30, 15,
+                new Color(226, 232, 240), UITheme.SIDEBAR_SURFACE, 15));
+        JLabel userLabel = new JLabel(currentUser);
         userLabel.setFont(UITheme.FONT_BOLD);
-        userLabel.setForeground(new Color(209, 213, 219));
-        userLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
-        JButton logoutBtn = createTextButton("Logout →", e -> logout());
+        userLabel.setForeground(new Color(241, 245, 249));
+        userRow.add(userAvatar);
+        userRow.add(userLabel);
+
+        JButton logoutBtn = createLogoutButton("Sign out", e -> logout());
         logoutBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
-        userPanel.add(userLabel);
-        userPanel.add(Box.createVerticalStrut(12));
+
+        userPanel.add(userRow);
+        userPanel.add(Box.createVerticalStrut(10));
         userPanel.add(logoutBtn);
-        
+
         sidebar.add(userPanel);
-        
+
         return sidebar;
     }
 
-    private JButton createMenuButton(String text, java.awt.event.ActionListener action) {
-        RoundedButton btn = new RoundedButton(text);
-        btn.setFont(new Font("Roboto", Font.BOLD, 15));
-        btn.setForeground(new Color(209, 213, 219)); // Light gray text for dark sidebar
-        btn.setBackground(new Color(45, 55, 72)); // Dark background
-        btn.setMaximumSize(new Dimension(220, 44));
+    private UITheme.ModernButton createMenuButton(String viewKey, String text, IconFactory.IconType iconType,
+            java.awt.event.ActionListener action) {
+        UITheme.ModernButton btn = UITheme.createSidebarButton(text);
+        btn.setIcon(IconFactory.create(iconType, 16, UITheme.SIDEBAR_MUTED));
+        btn.setMaximumSize(new Dimension(216, 42));
+        btn.setPreferredSize(new Dimension(216, 42));
         btn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btn.setHorizontalAlignment(SwingConstants.LEFT);
-        btn.setBorder(new EmptyBorder(10, 16, 10, 16));
-        btn.setFocusPainted(false);
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
-        btn.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btn.setBackground(new Color(59, 130, 246)); // Light blue on hover
-                btn.setForeground(Color.WHITE);
-                btn.repaint();
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btn.setBackground(new Color(45, 55, 72)); // Back to dark
-                btn.setForeground(new Color(209, 213, 219));
-                btn.repaint();
-            }
-        });
-        
         btn.addActionListener(action);
+        if (viewKey != null) {
+            navButtons.put(viewKey, btn);
+            navIconTypes.put(viewKey, iconType);
+        }
         return btn;
     }
-    
-    // Custom rounded button class for sidebar menu
-    private class RoundedButton extends JButton {
-        private int cornerRadius = 12;
-        
-        public RoundedButton(String text) {
-            super(text);
-            setOpaque(false);
-            setContentAreaFilled(false);
-            setBorderPainted(false);
-        }
-        
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            
-            // Fill rounded rectangle
-            g2.setColor(getBackground());
-            g2.fillRoundRect(0, 0, getWidth(), getHeight(), cornerRadius, cornerRadius);
-            
-            g2.dispose();
-            super.paintComponent(g);
+
+    private void setActiveNavButton(String activeKey) {
+        for (Map.Entry<String, UITheme.ModernButton> entry : navButtons.entrySet()) {
+            boolean active = entry.getKey().equals(activeKey);
+            UITheme.ModernButton btn = entry.getValue();
+            IconFactory.IconType iconType = navIconTypes.get(entry.getKey());
+            if (active) {
+                btn.setActive(true, UITheme.SIDEBAR_SURFACE, Color.WHITE, UITheme.SUCCESS);
+                btn.setIcon(IconFactory.create(iconType, 16, new Color(52, 211, 153)));
+            } else {
+                btn.setActive(false, UITheme.SIDEBAR_COLOR, UITheme.SIDEBAR_MUTED, null);
+                btn.setIcon(IconFactory.create(iconType, 16, UITheme.SIDEBAR_MUTED));
+            }
         }
     }
 
-    private JButton createTextButton(String text, java.awt.event.ActionListener action) {
-        JButton btn = new JButton(text);
+    private JButton createLogoutButton(String text, java.awt.event.ActionListener action) {
+        JButton btn = new JButton(text, IconFactory.create(IconFactory.IconType.LOGOUT, 14, new Color(248, 113, 113)));
         btn.setFont(UITheme.FONT_SMALL);
-        btn.setForeground(UITheme.DANGER);
+        btn.setForeground(new Color(248, 113, 113));
+        btn.setIconTextGap(8);
         btn.setContentAreaFilled(false);
         btn.setBorderPainted(false);
         btn.setFocusPainted(false);
+        btn.setBorder(new EmptyBorder(4, 4, 4, 4));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.addActionListener(action);
         return btn;
@@ -259,25 +256,34 @@ public class ModernMainDashboard extends JFrame {
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
 
-        JPanel leftSection = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        JPanel leftSection = new JPanel();
+        leftSection.setLayout(new BoxLayout(leftSection, BoxLayout.Y_AXIS));
         leftSection.setOpaque(false);
-        
-        JLabel title = new JLabel("💰 Expense Dashboard");
-        title.setFont(new Font("Roboto", Font.BOLD, 26));
+
+        JLabel title = new JLabel("Expense Overview");
+        title.setFont(UITheme.FONT_TITLE);
         title.setForeground(UITheme.TEXT_DARK);
-        
+
+        JLabel subtitle = new JLabel("Monitor spending activity, category trends, and recent transactions");
+        subtitle.setFont(UITheme.FONT_SMALL);
+        subtitle.setForeground(UITheme.TEXT_MUTED);
+
         leftSection.add(title);
-        
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        leftSection.add(Box.createVerticalStrut(4));
+        leftSection.add(subtitle);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         actions.setOpaque(false);
 
-        JButton addBtn = UITheme.createPrimaryButton("+ Add Expense");
-        addBtn.setPreferredSize(new Dimension(150, 42));
-        addBtn.addActionListener(e -> openAddExpenseDialog());
-
-        JButton undoBtn = UITheme.createSecondaryButton("↶ Undo");
-        undoBtn.setPreferredSize(new Dimension(100, 42));
+        JButton undoBtn = UITheme.createSecondaryButton("Undo");
+        undoBtn.setIcon(IconFactory.create(IconFactory.IconType.UNDO, 15, UITheme.TEXT_SECONDARY));
+        undoBtn.setPreferredSize(new Dimension(98, 40));
         undoBtn.addActionListener(e -> performUndo());
+
+        JButton addBtn = UITheme.createPrimaryButton("Add Expense");
+        addBtn.setIcon(IconFactory.create(IconFactory.IconType.PLUS, 15, Color.WHITE));
+        addBtn.setPreferredSize(new Dimension(148, 40));
+        addBtn.addActionListener(e -> openAddExpenseDialog());
 
         actions.add(undoBtn);
         actions.add(addBtn);
@@ -289,60 +295,58 @@ public class ModernMainDashboard extends JFrame {
     }
 
     private JPanel createStatsCards() {
-        JPanel statsPanel = new JPanel(new GridLayout(1, 4, 20, 0));
+        JPanel statsPanel = new JPanel(new GridLayout(1, 4, 18, 0));
         statsPanel.setOpaque(false);
-        statsPanel.setPreferredSize(new Dimension(0, 140));
+        statsPanel.setPreferredSize(new Dimension(0, 118));
 
         totalExpenseLabel = new JLabel("$0.00");
         monthlyExpenseLabel = new JLabel("$0.00");
         weeklyExpenseLabel = new JLabel("$0.00");
         countLabel = new JLabel("0");
 
-        statsPanel.add(createStatCard("Total Expenses", totalExpenseLabel, "📊", UITheme.PRIMARY_COLOR));
-        statsPanel.add(createStatCard("This Month", monthlyExpenseLabel, "📅", UITheme.SUCCESS));
-        statsPanel.add(createStatCard("This Week", weeklyExpenseLabel, "📆", UITheme.WARNING));
-        statsPanel.add(createStatCard("Count", countLabel, "🔢", UITheme.ACCENT_COLOR));
+        statsPanel.add(createStatCard("Total Expenses", totalExpenseLabel,
+                IconFactory.IconType.ANALYTICS, UITheme.PRIMARY_COLOR, UITheme.PRIMARY_SOFT));
+        statsPanel.add(createStatCard("This Month", monthlyExpenseLabel,
+                IconFactory.IconType.CALENDAR, UITheme.ACCENT_COLOR, UITheme.ACCENT_SOFT));
+        statsPanel.add(createStatCard("This Week", weeklyExpenseLabel,
+                IconFactory.IconType.CALENDAR_WEEK, UITheme.WARNING, UITheme.WARNING_SOFT));
+        statsPanel.add(createStatCard("Transactions", countLabel,
+                IconFactory.IconType.HASH, UITheme.INFO, UITheme.INFO_SOFT));
 
         return statsPanel;
     }
 
-    private JPanel createStatCard(String title, JLabel valueLabel, String icon, Color accentColor) {
-        UITheme.RoundedPanel card = new UITheme.RoundedPanel(12, Color.WHITE);
-        card.setLayout(new BorderLayout(0, 12));
-        card.setBorder(new EmptyBorder(24, 24, 24, 24));
+    private JPanel createStatCard(String title, JLabel valueLabel,
+            IconFactory.IconType iconType, Color iconColor, Color badgeBg) {
+        UITheme.RoundedPanel card = new UITheme.RoundedPanel(14, Color.WHITE, UITheme.BORDER_COLOR);
+        card.setLayout(new BorderLayout(0, 10));
+        card.setBorder(new EmptyBorder(18, 20, 18, 20));
 
         JPanel topSection = new JPanel(new BorderLayout(10, 0));
         topSection.setOpaque(false);
-        
-        JLabel iconLabel = new JLabel(icon);
-        iconLabel.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 28));
-        iconLabel.setForeground(accentColor);
-        
+
         JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(new Font("Roboto", Font.PLAIN, 13));
+        titleLabel.setFont(new Font(UITheme.FONT_FAMILY, Font.BOLD, 13));
         titleLabel.setForeground(UITheme.TEXT_MUTED);
-        
-        topSection.add(iconLabel, BorderLayout.WEST);
-        topSection.add(titleLabel, BorderLayout.CENTER);
 
-        valueLabel.setFont(new Font("Roboto", Font.BOLD, 32));
+        JLabel iconBadge = new JLabel(IconFactory.createBadged(iconType, 34, 17, iconColor, badgeBg, 9));
+
+        topSection.add(titleLabel, BorderLayout.WEST);
+        topSection.add(iconBadge, BorderLayout.EAST);
+
+        valueLabel.setFont(UITheme.FONT_HUGE);
         valueLabel.setForeground(UITheme.TEXT_DARK);
-
-        JPanel colorBar = new JPanel();
-        colorBar.setBackground(accentColor);
-        colorBar.setPreferredSize(new Dimension(0, 4));
 
         card.add(topSection, BorderLayout.NORTH);
         card.add(valueLabel, BorderLayout.CENTER);
-        card.add(colorBar, BorderLayout.SOUTH);
 
         return card;
     }
 
     private JPanel createExpenseTable() {
-        UITheme.RoundedPanel panel = new UITheme.RoundedPanel(12, Color.WHITE);
-        panel.setLayout(new BorderLayout(0, 15));
-        panel.setBorder(new EmptyBorder(24, 24, 24, 24));
+        UITheme.RoundedPanel panel = new UITheme.RoundedPanel(14, Color.WHITE, UITheme.BORDER_COLOR);
+        panel.setLayout(new BorderLayout(0, 16));
+        panel.setBorder(new EmptyBorder(20, 22, 20, 22));
 
         // Toolbar
         panel.add(createTableToolbar(), BorderLayout.NORTH);
@@ -358,25 +362,38 @@ public class ModernMainDashboard extends JFrame {
 
         expenseTable = new JTable(tableModel);
         UITheme.styleTable(expenseTable);
-        
-        // Custom renderer for amount column
-        expenseTable.getColumnModel().getColumn(1).setCellRenderer(new DefaultTableCellRenderer() {
+
+        DefaultTableCellRenderer paddedTextRenderer = new DefaultTableCellRenderer() {
             @Override
-            public Component getTableCellRendererComponent(JTable table, Object value, 
+            public Component getTableCellRendererComponent(JTable table, Object value,
                     boolean isSelected, boolean hasFocus, int row, int column) {
                 super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                if (!isSelected) {
-                    setForeground(UITheme.SUCCESS);
-                    setFont(UITheme.FONT_BOLD);
-                }
+                setForeground(column == 3 ? UITheme.TEXT_MUTED : UITheme.TEXT_DARK);
+                setFont(UITheme.FONT_REGULAR);
+                setBorder(new EmptyBorder(0, 14, 0, 14));
+                return this;
+            }
+        };
+
+        expenseTable.getColumnModel().getColumn(0).setCellRenderer(new UITheme.PillCellRenderer(true));
+        expenseTable.getColumnModel().getColumn(1).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                setForeground(UITheme.TEXT_DARK);
+                setFont(UITheme.FONT_BOLD);
                 setHorizontalAlignment(SwingConstants.LEFT);
-                setBorder(new EmptyBorder(0, 15, 0, 15));
+                setBorder(new EmptyBorder(0, 14, 0, 14));
                 return this;
             }
         });
+        expenseTable.getColumnModel().getColumn(2).setCellRenderer(paddedTextRenderer);
+        expenseTable.getColumnModel().getColumn(3).setCellRenderer(paddedTextRenderer);
+        expenseTable.getColumnModel().getColumn(4).setCellRenderer(new UITheme.PillCellRenderer(true));
 
         JScrollPane scrollPane = new JScrollPane(expenseTable);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, UITheme.BORDER_COLOR));
         scrollPane.getViewport().setBackground(Color.WHITE);
 
         panel.add(scrollPane, BorderLayout.CENTER);
@@ -389,27 +406,29 @@ public class ModernMainDashboard extends JFrame {
         toolbar.setOpaque(false);
 
         // Left side - Filters
-        JPanel leftTools = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        JPanel leftTools = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         leftTools.setOpaque(false);
 
-        JLabel filterLabel = new JLabel("Filter:");
-        filterLabel.setFont(UITheme.FONT_BOLD);
-        filterLabel.setForeground(UITheme.TEXT_DARK);
+        JLabel filterLabel = new JLabel("Filter");
+        filterLabel.setFont(UITheme.FONT_CAPTION);
+        filterLabel.setForeground(UITheme.TEXT_MUTED);
 
         filterCategoryBox = new JComboBox<>(new String[]{"All Categories"});
-        filterCategoryBox.setFont(UITheme.FONT_REGULAR);
+        UITheme.styleComboBox(filterCategoryBox);
         filterCategoryBox.setPreferredSize(new Dimension(160, 36));
         filterCategoryBox.addActionListener(e -> applyFilters());
 
         filterPeriodBox = new JComboBox<>(new String[]{"All Time", "This Month", "This Week", "Today"});
-        filterPeriodBox.setFont(UITheme.FONT_REGULAR);
-        filterPeriodBox.setPreferredSize(new Dimension(140, 36));
+        UITheme.styleComboBox(filterPeriodBox);
+        filterPeriodBox.setPreferredSize(new Dimension(138, 36));
         filterPeriodBox.addActionListener(e -> applyFilters());
 
         JButton resetBtn = UITheme.createSecondaryButton("Reset");
+        resetBtn.setIcon(IconFactory.create(IconFactory.IconType.RESET, 14, UITheme.TEXT_SECONDARY));
         resetBtn.addActionListener(e -> resetFilters());
 
-        JButton advFilterBtn = UITheme.createSecondaryButton("🔍 Filter");
+        JButton advFilterBtn = UITheme.createSecondaryButton("More Filters");
+        advFilterBtn.setIcon(IconFactory.create(IconFactory.IconType.FILTER, 14, UITheme.TEXT_SECONDARY));
         advFilterBtn.addActionListener(e -> openAdvancedFilterDialog());
 
         leftTools.add(filterLabel);
@@ -418,14 +437,16 @@ public class ModernMainDashboard extends JFrame {
         leftTools.add(resetBtn);
         leftTools.add(advFilterBtn);
 
-        // Right side - Actions
+        // Right side - Row Actions
         JPanel rightTools = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         rightTools.setOpaque(false);
 
-        JButton editBtn = UITheme.createSecondaryButton("✏️ Edit");
+        JButton editBtn = UITheme.createSecondaryButton("Edit");
+        editBtn.setIcon(IconFactory.create(IconFactory.IconType.EDIT, 14, UITheme.TEXT_DARK));
         editBtn.addActionListener(e -> editSelectedExpense());
 
-        JButton deleteBtn = UITheme.createDangerButton("🗑️ Delete");
+        JButton deleteBtn = UITheme.createSoftDangerButton("Delete");
+        deleteBtn.setIcon(IconFactory.create(IconFactory.IconType.DELETE, 14, UITheme.DANGER));
         deleteBtn.addActionListener(e -> deleteSelectedExpense());
 
         rightTools.add(editBtn);
@@ -440,6 +461,7 @@ public class ModernMainDashboard extends JFrame {
     // === ACTION METHODS ===
 
     private void showView(String viewName) {
+        setActiveNavButton(viewName);
         cardLayout.show(contentPanel, viewName);
         if ("PERSONAL".equals(viewName) || "DASHBOARD".equals(viewName)) {
             loadExpenses();
@@ -458,7 +480,7 @@ public class ModernMainDashboard extends JFrame {
                 if (recurring != null) {
                     recurringExpenseManager.addRecurringExpense(recurring);
                     UITheme.showMessage(this, 
-                        "✓ Expense added as recurring!\nIt will auto-generate based on your schedule.", 
+                        "Expense added as recurring. It will auto-generate based on your schedule.", 
                         "Success", JOptionPane.INFORMATION_MESSAGE);
                 }
             }
@@ -708,7 +730,7 @@ public class ModernMainDashboard extends JFrame {
             SwingUtilities.invokeLater(() -> {
                 if (success) {
                     UITheme.showMessage(this,
-                        "✓ " + generator.getReportType() + " Report exported asynchronously!\nSaved to: " + filename,
+                        generator.getReportType() + " Report exported asynchronously.\nSaved to: " + filename,
                         "Export Success",
                         JOptionPane.INFORMATION_MESSAGE);
                 } else {
