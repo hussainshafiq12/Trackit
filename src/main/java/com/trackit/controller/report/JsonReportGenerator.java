@@ -2,20 +2,19 @@ package com.trackit.controller.report;
 
 import com.trackit.model.Expense;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.logging.Logger;
 
 /**
  * JsonReportGenerator - Exports financial transactions to structured JSON format.
  * Adheres to Factory Method Pattern (implements ReportGenerator).
  */
 public class JsonReportGenerator implements ReportGenerator {
-    
+    private static final Logger LOGGER = Logger.getLogger(JsonReportGenerator.class.getName());
+
     private final String username;
     private final List<Expense> expenses;
     private String reportContent;
@@ -57,13 +56,7 @@ public class JsonReportGenerator implements ReportGenerator {
         if (reportContent == null) {
             generate();
         }
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filepath))) {
-            writer.write(reportContent);
-            return true;
-        } catch (IOException e) {
-            System.err.println("Error saving JSON report: " + e.getMessage());
-            return false;
-        }
+        return ReportFileHelper.writeUtf8File(filepath, reportContent, LOGGER, "JSON Report");
     }
     
     private String escapeJson(String s) {

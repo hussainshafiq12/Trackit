@@ -2,21 +2,18 @@ package com.trackit.controller.report;
 
 import com.trackit.model.Expense;
 
-import java.io.BufferedWriter;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.logging.Logger;
 
 /**
  * HtmlReportGenerator - Generates a styled, browser-ready HTML report for financial expenses.
  * Adheres to Factory Method Pattern (implements ReportGenerator).
  */
 public class HtmlReportGenerator implements ReportGenerator {
+    private static final Logger LOGGER = Logger.getLogger(HtmlReportGenerator.class.getName());
 
     private final String username;
     private final List<Expense> expenses;
@@ -88,14 +85,7 @@ public class HtmlReportGenerator implements ReportGenerator {
         if (reportContent == null) {
             generate();
         }
-        try (BufferedWriter writer = new BufferedWriter(
-                new OutputStreamWriter(new FileOutputStream(filepath), StandardCharsets.UTF_8))) {
-            writer.write(reportContent);
-            return true;
-        } catch (IOException e) {
-            System.err.println("Error saving HTML report: " + e.getMessage());
-            return false;
-        }
+        return ReportFileHelper.writeUtf8File(filepath, reportContent, LOGGER, "HTML Report");
     }
 
     @Override
