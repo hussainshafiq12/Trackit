@@ -85,14 +85,14 @@ class BudgetManagerTest {
         expenses.add(new Expense("UTILITIES", 570.0, "Annual Utility", now, TEST_USER)); // 570% -> total = 850 (85% WARNING)
 
         BudgetManager.BudgetStatus status = budgetManager.getBudgetStatus(TEST_USER, expenses);
-        assertEquals(850.0, status.totalSpent, 0.001);
-        assertEquals(85.0, status.percentage, 0.001);
-        assertEquals("WARNING", status.alertLevel);
+        assertEquals(850.0, status.getTotalSpent(), 0.001);
+        assertEquals(85.0, status.getPercentage(), 0.001);
+        assertEquals("WARNING", status.getAlertLevel());
 
         Map<String, BudgetManager.CategoryBudgetStatus> catStatuses = status.getCategoryStatuses();
-        assertEquals("EXCEEDED", catStatuses.get("FOOD").alertLevel);
-        assertEquals("WARNING", catStatuses.get("TRAVEL").alertLevel);
-        assertEquals(110.0, catStatuses.get("FOOD").percentage, 0.001);
+        assertEquals("EXCEEDED", catStatuses.get("FOOD").getAlertLevel());
+        assertEquals("WARNING", catStatuses.get("TRAVEL").getAlertLevel());
+        assertEquals(110.0, catStatuses.get("FOOD").getPercentage(), 0.001);
     }
 
     @Test
@@ -105,7 +105,7 @@ class BudgetManagerTest {
         expenses.add(new Expense("FOOD", 50.0, "Lunch", LocalDate.now(), TEST_USER));
 
         BudgetManager.BudgetStatus status = budgetManager.getBudgetStatus(TEST_USER, expenses);
-        assertEquals(0.0, status.percentage, 0.001);
-        assertEquals("SAFE", status.alertLevel);
+        assertEquals(0.0, status.getPercentage(), 0.001);
+        assertEquals("SAFE", status.getAlertLevel());
     }
 }

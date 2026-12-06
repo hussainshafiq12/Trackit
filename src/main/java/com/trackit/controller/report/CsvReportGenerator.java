@@ -2,13 +2,11 @@ package com.trackit.controller.report;
 
 import com.trackit.model.Expense;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.logging.Logger;
 
 /**
  * CsvReportGenerator - Exports financial transactions to CSV format.
@@ -16,7 +14,8 @@ import java.util.Locale;
  * Optimized buffer pre-allocation satisfies REQ-QA-01 (P95 latency <= 1.8s for 5,000 items).
  */
 public class CsvReportGenerator implements ReportGenerator {
-    
+    private static final Logger LOGGER = Logger.getLogger(CsvReportGenerator.class.getName());
+
     private final String username;
     private final List<Expense> expenses;
     private String reportContent;
@@ -55,13 +54,7 @@ public class CsvReportGenerator implements ReportGenerator {
         if (reportContent == null) {
             generate();
         }
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filepath))) {
-            writer.write(reportContent);
-            return true;
-        } catch (IOException e) {
-            System.err.println("Error saving CSV report: " + e.getMessage());
-            return false;
-        }
+        return ReportFileHelper.writeUtf8File(filepath, reportContent, LOGGER, "CSV Report");
     }
     
     @Override

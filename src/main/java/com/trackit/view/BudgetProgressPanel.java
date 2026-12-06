@@ -37,7 +37,7 @@ public class BudgetProgressPanel extends JPanel {
         add(Box.createVerticalStrut(15));
         
         // Overall budget progress
-        if (budgetStatus.budget.getMonthlyBudget() > 0) {
+        if (budgetStatus.getBudget().getMonthlyBudget() > 0) {
             add(createOverallBudgetSection());
             add(Box.createVerticalStrut(15));
         } else {
@@ -83,10 +83,10 @@ public class BudgetProgressPanel extends JPanel {
         budgetLabel.setForeground(UITheme.TEXT_DARK);
         
         String amountText = String.format("$%.2f / $%.2f", 
-            budgetStatus.totalSpent, budgetStatus.budget.getMonthlyBudget());
+            budgetStatus.getTotalSpent(), budgetStatus.getBudget().getMonthlyBudget());
         JLabel amountLabel = new JLabel(amountText);
         amountLabel.setFont(UITheme.FONT_BOLD);
-        amountLabel.setForeground(getColorForAlert(budgetStatus.alertLevel));
+        amountLabel.setForeground(getColorForAlert(budgetStatus.getAlertLevel()));
         
         headerPanel.add(budgetLabel, BorderLayout.WEST);
         headerPanel.add(amountLabel, BorderLayout.EAST);
@@ -95,17 +95,17 @@ public class BudgetProgressPanel extends JPanel {
         
         // Progress bar
         JPanel progressPanel = createProgressBar(
-            budgetStatus.percentage, 
-            budgetStatus.alertLevel
+            budgetStatus.getPercentage(), 
+            budgetStatus.getAlertLevel()
         );
         panel.add(progressPanel);
         
         // Alert message
-        if (!budgetStatus.alertLevel.equals("SAFE")) {
+        if (!budgetStatus.getAlertLevel().equals("SAFE")) {
             panel.add(Box.createVerticalStrut(5));
-            JLabel alertLabel = new JLabel(getAlertMessage(budgetStatus.alertLevel, budgetStatus.percentage));
+            JLabel alertLabel = new JLabel(getAlertMessage(budgetStatus.getAlertLevel(), budgetStatus.getPercentage()));
             alertLabel.setFont(new Font("SansSerif", Font.ITALIC, 11));
-            alertLabel.setForeground(getColorForAlert(budgetStatus.alertLevel));
+            alertLabel.setForeground(getColorForAlert(budgetStatus.getAlertLevel()));
             alertLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
             panel.add(alertLabel);
         }
@@ -129,13 +129,13 @@ public class BudgetProgressPanel extends JPanel {
         headerPanel.setBackground(new Color(249, 250, 251));
         headerPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 20));
         
-        JLabel categoryLabel = new JLabel(status.category);
+        JLabel categoryLabel = new JLabel(status.getCategory());
         categoryLabel.setFont(UITheme.FONT_REGULAR);
         
-        String amountText = String.format("$%.2f / $%.2f", status.spent, status.budget);
+        String amountText = String.format("$%.2f / $%.2f", status.getSpent(), status.getBudget());
         JLabel amountLabel = new JLabel(amountText);
         amountLabel.setFont(new Font("SansSerif", Font.BOLD, 11));
-        amountLabel.setForeground(getColorForAlert(status.alertLevel));
+        amountLabel.setForeground(getColorForAlert(status.getAlertLevel()));
         
         headerPanel.add(categoryLabel, BorderLayout.WEST);
         headerPanel.add(amountLabel, BorderLayout.EAST);
@@ -143,7 +143,7 @@ public class BudgetProgressPanel extends JPanel {
         panel.add(Box.createVerticalStrut(5));
         
         // Progress bar
-        JPanel progressPanel = createProgressBar(status.percentage, status.alertLevel);
+        JPanel progressPanel = createProgressBar(status.getPercentage(), status.getAlertLevel());
         panel.add(progressPanel);
         
         return panel;
