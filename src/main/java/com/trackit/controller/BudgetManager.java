@@ -4,9 +4,13 @@ import com.trackit.dao.BudgetDAO;
 import com.trackit.model.Budget;
 import com.trackit.model.Expense;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * BudgetManager - Controller for budget management
@@ -38,21 +42,26 @@ public class BudgetManager {
     }
     
     /**
+     * Filter expenses belonging to the specified calendar month.
+     */
+    public List<Expense> filterExpensesForMonth(List<Expense> expenses, YearMonth targetMonth) {
+        if (expenses == null || targetMonth == null) {
+            return Collections.emptyList();
+        }
+        return expenses.stream()
+                .filter(e -> e != null && e.getDate() != null
+                        && e.getDate().getMonthValue() == targetMonth.getMonthValue()
+                        && e.getDate().getYear() == targetMonth.getYear())
+                .collect(Collectors.toList());
+    }
+
+    /**
      * Calculate current month's spending
      */
     public double calculateMonthlySpending(String username, ArrayList<Expense> expenses) {
-        LocalDate now = LocalDate.now();
-        int currentMonth = now.getMonthValue();
-        int currentYear = now.getYear();
-        
-        return expenses.stream()
-            .filter(e -> {
-                LocalDate expenseDate = e.getDate();
-                return expenseDate.getMonthValue() == currentMonth && 
-                       expenseDate.getYear() == currentYear;
-            })
-            .mapToDouble(Expense::getAmount)
-            .sum();
+        return filterExpensesForMonth(expenses, YearMonth.now()).stream()
+                .mapToDouble(Expense::getAmount)
+                .sum();
     }
     
     /**
@@ -60,22 +69,10 @@ public class BudgetManager {
      */
     public Map<String, Double> calculateCategorySpending(String username, ArrayList<Expense> expenses) {
         Map<String, Double> categoryTotals = new HashMap<>();
-        LocalDate now = LocalDate.now();
-        int currentMonth = now.getMonthValue();
-        int currentYear = now.getYear();
-        
-        expenses.stream()
-            .filter(e -> {
-                LocalDate expenseDate = e.getDate();
-                return expenseDate.getMonthValue() == currentMonth && 
-                       expenseDate.getYear() == currentYear;
-            })
-            .forEach(e -> {
-                String category = e.getCategory();
-                categoryTotals.put(category, 
-                    categoryTotals.getOrDefault(category, 0.0) + e.getAmount());
-            });
-        
+        for (Expense e : filterExpensesForMonth(expenses, YearMonth.now())) {
+            String category = e.getCategory();
+            categoryTotals.put(category, categoryTotals.getOrDefault(category, 0.0) + e.getAmount());
+        }
         return categoryTotals;
     }
     
