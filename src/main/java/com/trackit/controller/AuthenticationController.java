@@ -1,18 +1,29 @@
 package com.trackit.controller;
 
-import com.trackit.dao. UserDAO;
+import com.trackit.dao.UserDAO;
+import com.trackit.exception.TrackitException;
+import com.trackit.exception.ValidationException;
 import com.trackit.model.User;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Objects;
 
 /**
- * Handles user authentication
+ * Handles user authentication and registration validation.
  */
 public class AuthenticationController {
-    private UserDAO userDAO;
+    private final UserDAO userDAO;
     
     public AuthenticationController() {
-        this.userDAO = new UserDAO();
+        this(new UserDAO());
+    }
+
+    /**
+     * Dependency-injection constructor supporting DAO substitution (DIP).
+     */
+    public AuthenticationController(UserDAO userDAO) {
+        this.userDAO = Objects.requireNonNull(userDAO, "userDAO must not be null");
     }
     
     /**
@@ -20,13 +31,13 @@ public class AuthenticationController {
      */
     public boolean registerUser(String username, String password, String email) {
         if (username == null || username.trim().isEmpty()) {
-            throw new IllegalArgumentException("Username cannot be empty");
+            throw new ValidationException("Username cannot be empty");
         }
         if (password == null || password.length() < 6) {
-            throw new IllegalArgumentException("Password must be at least 6 characters");
+            throw new ValidationException("Password must be at least 6 characters");
         }
         if (email == null || email.trim().isEmpty()) {
-            throw new IllegalArgumentException("Email cannot be empty");
+            throw new ValidationException("Email cannot be empty");
         }
         
         String passwordHash = hashPassword(password);
@@ -65,7 +76,7 @@ public class AuthenticationController {
     private String hashPassword(String password) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(password.getBytes());
+            byte[] hash = md.digest(password.getBytes(StandardCharsets.UTF_8));
             StringBuilder hexString = new StringBuilder();
             for (byte b : hash) {
                 String hex = Integer.toHexString(0xff & b);
@@ -74,7 +85,7 @@ public class AuthenticationController {
             }
             return hexString.toString();
         } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("Error hashing password", e);
+            throw new TrackitException("Error hashing password", e);
         }
     }
     
