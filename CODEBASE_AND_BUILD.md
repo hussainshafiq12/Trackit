@@ -45,9 +45,9 @@ Trackit is an offline-first, event-driven financial desktop application built on
 
 ---
 
-## 2. Package Organization & 62 Source Classes Inventory
+## 2. Package Organization & 63 Source Classes Inventory
 
-The production codebase comprises **62 source files** organized into cohesive packages:
+The production codebase comprises **63 source files** organized into cohesive packages:
 
 ### `com.trackit` (Root)
 * `Main.java` — Desktop application entry point; initializes look-and-feel and launches authentication container on Swing EDT.
@@ -118,7 +118,8 @@ The production codebase comprises **62 source files** organized into cohesive pa
 * `LoginView.java` — User authentication dialog.
 * `SignupView.java` — Offline user registration dialog with password confirmation.
 * `MainDashboard.java` — Legacy container maintained for backward compatibility.
-* `UITheme.java` — Centralized color palette, typographic hierarchy, and border styling.
+* `UITheme.java` — Centralized FinTech color palette, typographic hierarchy, flat tables, and border styling.
+* `IconFactory.java` — Anti-aliased, resolution-independent `Graphics2D` vector icon engine replacing OS emoji glyphs.
 
 ### `com.trackit.exception` (Custom Structured Exception Tree)
 * `TrackitException.java` — Base unchecked runtime exception for all system anomalies.
