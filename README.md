@@ -83,8 +83,12 @@ Trackit is engineered as an offline-first, event-driven desktop container struct
 6. **Command Pattern (Behavioral):** `UndoManager` maintains execution and rollback stacks of `Command` objects (`AddExpenseCommand`, `DeleteExpenseCommand`, `EditExpenseCommand`) providing transactional Undo/Redo.
 
 ### ⚡ Concurrency & Thread-Safety Strategy
-* **Frontend Non-Blocking Responsiveness:** Heavy reporting disk writes and formatting tasks run asynchronously on worker threads via `CompletableFuture.supplyAsync()`, notifying the Swing Event Dispatch Thread (EDT) via `SwingUtilities.invokeLater()`.
-* **Backend Isolation:** `DatabaseManager` employs explicit `ReentrantReadWriteLock`: multiple readers acquire concurrent `readLock()` without blocking; mutations acquire exclusive `writeLock()` to eliminate race conditions.
+* **Frontend Non-Blocking Responsiveness:** Heavy reporting disk writes and formatting tasks run asynchronously on worker threads via `CompletableFuture.supplyAsync()`, notifying the Swing Event Dispatch Thread (EDT) via `SwingUtilities.invokeLater()` and logging export anomalies safely via `java.util.logging.Logger`.
+* **Backend Isolation:** `DatabaseManager` employs explicit `ReentrantReadWriteLock`: multiple readers acquire concurrent `readLock()` without blocking; mutations acquire exclusive `writeLock()` with guaranteed cleanup in `finally` blocks to eliminate race conditions and deadlocks.
+
+### 🔄 Continuous Integration (GitHub Actions)
+* **Automated Workflow (`.github/workflows/ci.yml`):** Automatically executes `mvn -B clean test jacoco:report -Djava.awt.headless=true` on every `push` and `pull_request` targeting `develop`, `main`, and `feature/**` branches.
+* **Published Artifacts:** Uploads Surefire JUnit XML reports and JaCoCo coverage bundles (`target/site/jacoco/`) on every pipeline run.
 
 ---
 

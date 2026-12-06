@@ -3,6 +3,8 @@ package com.trackit.controller.report;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * FACTORY PATTERN - ReportGenerator Interface
@@ -53,7 +55,17 @@ public interface ReportGenerator {
      * @return CompletableFuture resolving to true if successful
      */
     default CompletableFuture<Boolean> saveToFileAsync(String filepath) {
-        return CompletableFuture.supplyAsync(() -> saveToFile(filepath), ASYNC_REPORT_POOL);
+        if (filepath == null || filepath.trim().isEmpty()) {
+            Logger.getLogger(ReportGenerator.class.getName())
+                    .warning("Async report save skipped: target filepath is null or blank.");
+            return CompletableFuture.completedFuture(false);
+        }
+        return CompletableFuture.supplyAsync(() -> saveToFile(filepath), ASYNC_REPORT_POOL)
+                .exceptionally(ex -> {
+                    Logger.getLogger(ReportGenerator.class.getName())
+                            .log(Level.WARNING, "Async report export failed for path: " + filepath, ex);
+                    return false;
+                });
     }
     
     /**

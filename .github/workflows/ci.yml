@@ -1,0 +1,52 @@
+name: Trackit Java CI
+
+on:
+  push:
+    branches: [ develop, main, "feature/**" ]
+  pull_request:
+    branches: [ develop, main ]
+
+jobs:
+  build-and-test:
+    name: Maven Build & JUnit 5 Suite (JDK 17)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Compile, Execute JUnit 5 Suite & Generate JaCoCo Report
+        run: mvn -B clean test jacoco:report -Djava.awt.headless=true
+
+      - name: Publish Test & Coverage Summary
+        if: always()
+        run: |
+          echo "### Trackit CI Build & Verification Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- **JDK:** 17 (Temurin)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Test Suite:** Executed via Maven Surefire (Headless Swing enabled)" >> $GITHUB_STEP_SUMMARY
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            echo "- **JaCoCo Report:** Generated cleanly at \`target/site/jacoco/index.html\`" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload Surefire Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-test-reports
+          path: target/surefire-reports/
+          if-no-files-found: warn
+
+      - name: Upload JaCoCo Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          path: target/site/jacoco/
+          if-no-files-found: warn

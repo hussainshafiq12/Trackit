@@ -1,10 +1,13 @@
 package com.trackit.dao;
 
+import com.trackit.exception.DataPersistenceException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -28,6 +31,10 @@ class DatabaseManagerTest {
         }
         dbManager.deleteData("test_disk_reload_key");
         dbManager.deleteData("test_shared_key");
+        dbManager.deleteData("test_corrupt_recovery_key");
+        dbManager.deleteData("test_unserializable_key");
+        dbManager.deleteData("test_post_error_key");
+        dbManager.deleteData("test_barrier_key");
         dbManager.clearCache();
     }
 
@@ -174,5 +181,95 @@ class DatabaseManagerTest {
         String reloaded = dbManager.loadData(key, String.class);
         assertEquals(payload, reloaded, "Data must be loaded accurately from serialized disk file");
         assertTrue(dbManager.dataExists(key), "dataExists should return true for persisted disk file");
+    }
+
+    @Test
+    @DisplayName("Should recover gracefully from malformed disk stream without leaking locks")
+    void testCorruptedDiskStreamRecoveryWithoutLockLeak() throws Exception {
+        String corruptKey = "test_corrupt_recovery_key";
+        java.io.File corruptFile = new java.io.File("data/" + corruptKey + ".dat");
+        if (corruptFile.getParentFile() != null) {
+            corruptFile.getParentFile().mkdirs();
+        }
+        try (FileOutputStream fos = new FileOutputStream(corruptFile)) {
+            fos.write("CORRUPT_BINARY_STREAM_HEADER".getBytes(StandardCharsets.UTF_8));
+        }
+
+        dbManager.clearCache();
+        String loaded = assertDoesNotThrow(() -> dbManager.loadData(corruptKey, String.class));
+        assertNull(loaded, "Malformed disk stream must fail gracefully by returning null");
+
+        // Verify read/write locks were cleanly released and persistence stays operational
+        dbManager.saveData("test_post_error_key", "HealthyValue");
+        assertEquals("HealthyValue", dbManager.loadData("test_post_error_key", String.class));
+    }
+
+    @Test
+    @DisplayName("Should release writeLock in finally block when persistence serialization throws")
+    void testWriteLockReleasedAfterSerializationFailure() throws Exception {
+        // Non-serializable object triggers DataPersistenceException while holding writeLock
+        Object nonSerializable = new Object();
+        assertThrows(DataPersistenceException.class,
+                () -> dbManager.saveData("test_unserializable_key", nonSerializable));
+
+        // Another thread must acquire writeLock and readLock immediately without deadlock
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            Future<String> future = executor.submit(() -> {
+                dbManager.saveData("test_post_error_key", "PostFailureWrite");
+                return dbManager.loadData("test_post_error_key", String.class);
+            });
+            assertEquals("PostFailureWrite", future.get(3, TimeUnit.SECONDS));
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("Should isolate concurrent barrier writers and readers without lost updates or deadlocks")
+    void testBarrierSynchronizedReadWriteContention() throws Exception {
+        final int WRITERS = 8;
+        final int READERS = 8;
+        final int TOTAL = WRITERS + READERS;
+        final String barrierKey = "test_barrier_key";
+        dbManager.saveData(barrierKey, "SeedValue");
+
+        CyclicBarrier startBarrier = new CyclicBarrier(TOTAL);
+        ExecutorService executor = Executors.newFixedThreadPool(TOTAL);
+        AtomicInteger successfulOps = new AtomicInteger(0);
+        java.util.List<Future<?>> futures = new java.util.ArrayList<>();
+
+        for (int i = 0; i < WRITERS; i++) {
+            final int id = i;
+            futures.add(executor.submit(() -> {
+                try {
+                    startBarrier.await(5, TimeUnit.SECONDS);
+                    dbManager.saveData(barrierKey, "BarrierWrite_" + id);
+                    successfulOps.incrementAndGet();
+                } catch (Exception e) {
+                    fail("Concurrent writer threw unexpected exception: " + e.getMessage());
+                }
+            }));
+        }
+
+        for (int i = 0; i < READERS; i++) {
+            futures.add(executor.submit(() -> {
+                try {
+                    startBarrier.await(5, TimeUnit.SECONDS);
+                    String val = dbManager.loadData(barrierKey, String.class);
+                    assertNotNull(val, "Concurrent barrier read must never observe null state");
+                    assertTrue("SeedValue".equals(val) || val.startsWith("BarrierWrite_"));
+                    successfulOps.incrementAndGet();
+                } catch (Exception e) {
+                    fail("Concurrent reader threw unexpected exception: " + e.getMessage());
+                }
+            }));
+        }
+
+        for (Future<?> f : futures) {
+            f.get(10, TimeUnit.SECONDS);
+        }
+        executor.shutdown();
+        assertEquals(TOTAL, successfulOps.get(), "All 16 barrier-synchronized threads must succeed");
     }
 }

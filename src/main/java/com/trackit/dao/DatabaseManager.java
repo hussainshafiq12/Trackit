@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Singleton DatabaseManager for centralized thread-safe data persistence.
@@ -17,6 +19,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * zero race conditions, data corruption, or deadlocks.
  */
 public class DatabaseManager {
+    private static final Logger LOGGER = Logger.getLogger(DatabaseManager.class.getName());
     private static volatile DatabaseManager instance;
     private static final String DATA_DIR = "data/";
     private static final Object initLock = new Object();
@@ -132,10 +135,12 @@ public class DatabaseManager {
                        StandardCopyOption.REPLACE_EXISTING, 
                        StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
+            LOGGER.log(Level.FINE, "Atomic move unavailable for key " + key + "; falling back to direct stream write.", e);
             // Fallback to standard write if atomic move fails on underlying filesystem
             try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(targetFile))) {
                 oos.writeObject(data);
             } catch (IOException ex) {
+                LOGGER.log(Level.SEVERE, "Failed to persist data for key: " + key, ex);
                 throw new DataPersistenceException("Failed to persist data for key: " + key, ex);
             }
         } finally {
@@ -157,7 +162,7 @@ public class DatabaseManager {
                 cache.put(key, data);
                 return (T) data;
             } catch (IOException | ClassNotFoundException e) {
-                System.err.println("Warning: Could not read data file for key " + key + ": " + e.getMessage());
+                LOGGER.log(Level.WARNING, "Could not read data file for key " + key + ": " + e.getMessage(), e);
             }
         }
         return null;
