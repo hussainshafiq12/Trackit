@@ -1,24 +1,22 @@
 # Test and Verification Artifact Report
 **Project:** Trackit — Track Every Spend  
 **Course:** SE423 – Software Construction and Development (Fall 2026)  
-**Deliverable Category:** Test & Verification Artifacts (Milestone 2)  
+**Deliverable Category:** Test & Verification Artifacts (Milestone 3 Final)  
 **Authors:** Shafiq Hussain (Reg: 2023643) & Niaz Ali (Reg: 2023573)  
 **Instructor:** Dr. Mian Muaz Razaq, GIKI  
 
 ---
 
-## 1. Executive Summary & Test Results
+## 1. Executive Summary & Final Test Results
 
-Trackit was engineered following a strict **Test-Driven Development (TDD)** discipline. All business logic, calculations, split strategies, multi-format report exports, thread synchronization locks, and query criteria filters are verified through automated JUnit 5 tests.
+Trackit was developed and hardened following strict **Test-Driven Development (TDD)** across Milestone 2 and Milestone 3. All domain validation, cost-splitting strategies, transactional commands, budgets, authentication, recurring schedules, concurrency locks, and multi-format report exporters are verified through automated JUnit 5 tests on both local Maven and GitHub Actions CI.
 
-### Current Test Execution Status
-* **Test Framework:** JUnit 5 (Jupiter Engine 5.10.0) + JaCoCo 0.8.11
-* **Total Automated Tests:** **110**
-* **Failures:** **0**
-* **Errors:** **0**
-* **Skipped:** **0**
+### Final Test Execution Status (`develop` / `main` Baseline)
+* **Test Framework:** JUnit 5 (Jupiter Engine 5.10.2) + JaCoCo 0.8.11
+* **Total Automated Tests:** **133** across **29 Test Classes**
+* **Failures:** **0** | **Errors:** **0** | **Skipped:** **0**
 * **Execution Pass Rate:** **100%**
-* **Execution Time:** ~4.5 seconds
+* **Execution Time:** ~3.12 seconds (`mvn clean test -Djava.awt.headless=true`)
 
 ```
 [INFO] -------------------------------------------------------
@@ -26,7 +24,7 @@ Trackit was engineered following a strict **Test-Driven Development (TDD)** disc
 [INFO] -------------------------------------------------------
 [INFO] Results:
 [INFO] 
-[INFO] Tests run: 110, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 133, Failures: 0, Errors: 0, Skipped: 0
 [INFO] 
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
@@ -35,104 +33,76 @@ Trackit was engineered following a strict **Test-Driven Development (TDD)** disc
 
 ---
 
-## 2. Testing Pyramid Distribution
-
-Trackit’s 110 tests adhere to the industry-standard **Testing Pyramid**, providing broad unit isolation at the base, subsystem integration in the middle, and multithreaded concurrency stress testing at the peak:
+## 2. Testing Pyramid Distribution (133 Automated Tests)
 
 ```
                             /\
                            /  \
-                          / 10 \   ◄── Concurrency & Multithreaded Stress Tests
-                         /------\      (DatabaseManagerRWLock, AsyncReportBenchmark)
-                        /   25   \  ◄── Subsystem & DAO Integration Tests
-                       /----------\     (EntityDAOTest, GroupControllerTest, UndoManager)
-                      /     75     \ ◄── Domain Unit Tests (Models, Criteria Builders,
-                     /--------------\    Split Strategies, Report Exporters, Filters)
+                          / 18 \   ◄── Concurrency, Async & Fault-Recovery Tests
+                         /------\      (DatabaseManagerTest [9], AsyncReportTest [7], Benchmark [2])
+                        /   34   \  ◄── Subsystem, Controller & DAO Integration Tests
+                       /----------\     (EntityDAO, GroupController, Budget, Recurring, Commands, DI)
+                      /     81     \ ◄── Domain Unit Tests (Models, Auth, Split Strategies,
+                     /--------------\    Report Exporters, Criteria Filters, Refactoring/UI Checks)
                     /________________\
 ```
 
-### 1. Domain Unit Tests (75 Tests)
-* **Model Validations (24 tests):** Tests `ExpenseValidationTest`, `ReceiptTest`, `RecurringExpenseTest`, `SecurityPasswordTest`, and `ExpenseSearchCriteriaTest`. Verifies positive amount boundaries, non-blank descriptions, defensive copying of internal lists, and immutability.
-* **Split Strategy Family (18 tests):** Tests `EqualSplitStrategyTest`, `PercentageSplitStrategyTest`, and `WeightedSplitStrategyTest`. Asserts that the sum of split shares equals the total expense without floating-point precision loss.
-* **Report Exporters (22 tests):** Tests `HtmlReportTest`, `ReportFactoryTest`, `MultiFormatReportTest`, and `AsyncReportTest`. Verifies valid CSV output, parseable JSON arrays, and HTML escaping of reserved characters (`&amp;`, `&lt;`, `&gt;`).
-* **Criteria Filtering & UI Validation (11 tests):** Tests `ExpenseFilterPredicateTest` and `ModernFilterDialogTest`. Verifies date range boundaries, category inclusion/exclusion, and text search case-insensitivity.
+### 1. Domain Unit Tests (81 Tests)
+* **Models & Exceptions (`28 tests`):** `ExpenseValidationTest` (7), `RecurringExpenseTest` (6), `ExpenseSearchCriteriaTest` (6), `ReceiptTest` (5), `SecurityPasswordTest` (3), `DataPersistenceExceptionTest` (1).
+* **Split Strategy Family (`20 tests`):** `EqualSplitStrategyTest` (7), `WeightedSplitStrategyTest` (7), `PercentageSplitStrategyTest` (6).
+* **Report Exporters (`14 tests`):** `MultiFormatReportTest` (5), `ReportFactoryTest` (4), `HtmlReportTest` (3), `GroupReportGeneratorTest` (2).
+* **Criteria Filtering, Auth & View Logic (`19 tests`):** `ExpenseFilterPredicateTest` (6), `ChartsDashboardPanelTest` (4), `AuthenticationControllerTest` (3), `BudgetProgressPanelTest` (3), `ModernFilterDialogTest` (3).
 
-### 2. Integration & DAO Persistence Tests (25 Tests)
-* **Data Persistence (10 tests):** Tests `EntityDAOTest` and `DatabaseManagerTest`. Verifies file creation, binary serialization across sessions, defensive reads, and handling of empty records.
-* **Controller Orchestration (11 tests):** Tests `GroupControllerTest` and `SettlementOptimizerTest`. Asserts greedy Min-Cash-Flow graph debt minimization against known mathematical arrangements.
-* **Transaction Undo/Redo Engine (4 tests):** Tests `UndoManagerTest`. Verifies stack push/pop transitions, state reversion across multiple transaction additions and edits, and redo re-application.
+### 2. Integration, Controller & DAO Tests (34 Tests)
+* **Commands & Undo/Redo (`7 tests`):** `UndoManagerTest` (4), `ExpenseCommandsTest` (3 — `Add`, `Edit`, `DeleteExpenseCommand`).
+* **Controllers, Budget, Recurring & DI (`23 tests`):** `GroupControllerTest` (7), `SettlementOptimizerTest` (7), `BudgetManagerTest` (4), `RefactoringRegressionTest` (3), `RecurringExpenseManagerTest` (2).
+* **Entity Persistence (`4 tests`):** `EntityDAOTest` (4).
 
-### 3. Concurrency & Multithreaded Stress Tests (10 Tests)
-* **`AsyncReportBenchmarkTest` (4 tests):** Benchmarks non-blocking `CompletableFuture` report generation off the Swing EDT. Confirms that background worker threads complete long-running report jobs without freezing GUI listeners.
-* **`DatabaseManagerTest` Concurrency Suite (6 tests):** Simulates 5 simultaneous reader threads alongside concurrent writer threads acquiring `ReentrantReadWriteLock`. Asserts zero data corruption, zero race conditions, and zero lock deadlocks.
+### 3. Concurrency, Async & Fault-Recovery Tests (18 Tests)
+* **`DatabaseManagerTest` (`9 tests`):** Singleton concurrency across 16 threads, 15-thread R/W stress test, shared-key contention, **corrupted disk stream recovery (`testCorruptedDiskStreamRecoveryWithoutLockLeak`)**, **writeLock cleanup under serialization error (`testWriteLockReleasedAfterSerializationFailure`)**, and **16-thread `CyclicBarrier` isolation stress test (`testBarrierSynchronizedReadWriteContention`)**.
+* **`AsyncReportTest` & `AsyncReportBenchmarkTest` (`9 tests`):** Off-EDT `CompletableFuture` execution benchmarks and graceful failure handling for null/invalid export paths.
 
 ---
 
-## 3. JaCoCo Code Coverage Matrix
+## 3. Actual Measured JaCoCo Code Coverage Matrix
 
-Code coverage is measured systematically using the JaCoCo Maven plugin across all production packages:
+Measured directly from **`target/site/jacoco/jacoco.csv`** (`pom.xml` excludes Swing UI classes under `com.trackit.view/**` and `Main.java` to report pure business-logic coverage):
 
-| Package Name | Production Classes | Test Count | Line Coverage (%) | Branch Coverage (%) | Status |
+| Package Name | Measured Classes | Line Coverage | Lines Covered / Total | Branch Coverage | Branches Covered / Total |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `com.trackit.model` | 8 | 24 | **94.2%** | **90.5%** | Exceeds M3 Target |
-| `com.trackit.controller` | 5 | 31 | **88.5%** | **82.4%** | Exceeds M3 Target |
-| `com.trackit.controller.strategy` | 4 | 18 | **96.8%** | **93.1%** | Exceeds M3 Target |
-| `com.trackit.controller.report` | 6 | 22 | **91.4%** | **86.2%** | Exceeds M3 Target |
-| `com.trackit.dao` | 5 | 18 | **88.0%** | **84.0%** | Exceeds M3 Target |
-| `com.trackit.exception` | 4 | 7 | **100.0%** | **100.0%** | Full Coverage |
-| **Overall Project Average** | **32** | **110** | **89.6%** | **85.4%** | **Exemplary (100% Pass)** |
+| `com.trackit.dao` | 6 | **93.2%** | 247 / 265 | **61.1%** | 110 / 180 |
+| `com.trackit.controller.report` | 8 | **89.4%** | 311 / 348 | **62.3%** | 81 / 130 |
+| `com.trackit.controller` | 11 | **86.2%** | 436 / 506 | **70.6%** | 202 / 286 |
+| `com.trackit.controller.strategy` | 3 | **78.1%** | 75 / 96 | **62.5%** | 45 / 72 |
+| `com.trackit.exception` | 4 | **75.0%** | 12 / 16 | **100.0%** | 0 / 0 |
+| `com.trackit.model` | 10 | **71.4%** | 267 / 374 | **61.4%** | 124 / 202 |
+| **Core Business-Logic Total** | **42** | **84.0%** | **1,348 / 1,605** | **64.6%** | **562 / 870** |
 
-*Note: The course guidelines mandate $\ge 60\%$ coverage for the final Milestone 3 submission. Trackit has already achieved **89.6% line coverage** and **85.4% branch coverage** ahead of schedule in Milestone 2.*
-
----
-
-## 4. Verifiable TDD Red-Green-Refactor Lifecycle Evidence
-
-In accordance with Milestone 2 Rubric Criterion 6 (*"Repository evidence shows genuine red-green-refactor activity rather than tests being added only after implementation"*), the repository contains verifiable commit milestones evidencing this progression:
-
-```
-[RED PHASE] Commit 07e4956
-Author: Shafiq Hussain
-Title: test(budget): add failing headless tests for budget threshold warnings
-• Added BudgetProgressPanelTest.java with 3 test cases asserting visual warning triggers at 80% and 100%.
-• Tests failed with assertion errors (red baseline established).
-
-         │
-         ▼
-
-[GREEN PHASE] Commit 4f6c3ab
-Author: Shafiq Hussain
-Title: feat(budget): implement budget calculation and visual variance warnings
-• Authored BudgetProgressPanel.java implementing calculateSpendPercentage() and dynamic color thresholds.
-• Re-ran tests: all 3 unit tests passed (green baseline confirmed).
-
-         │
-         ▼
-
-[REFACTOR PHASE] Commit 090f33d
-Author: Shafiq Hussain
-Title: refactor(view): decouple dashboard tabs and extract progress bar listener logic
-• Refactored BudgetProgressPanel into standalone modular component.
-• Extracted helper methods and decoupled Swing timer from data model.
-• Tests re-executed: 100% passing maintained with zero regression.
-```
+*Milestone 3 Requirement Check:* Exceeds the course minimum threshold ($\ge 60\%$ core business logic coverage) by **+24.0 percentage points** (`84.0%` line coverage, measured from actual JaCoCo tool output).
 
 ---
 
-## 5. Instructions for Running Tests & Generating Coverage Reports
+## 4. Verifiable TDD & Defect-Fix Commit Trail
 
-### Run All 110 Automated Tests
-```bash
-mvn test
-```
+1. **Milestone 2 Budget Threshold TDD Trail:**
+   * `07e4956` (**RED**) — `test(budget): add failing headless tests for budget threshold warnings`
+   * `4f6c3ab` (**GREEN**) — `feat(budget): implement budget calculation and visual variance warnings`
+   * `090f33d` (**REFACTOR**) — `refactor(view): decouple dashboard tabs and extract progress bar listener logic`
+2. **Milestone 3 Core Coverage & Bug Remediation (`PR #8` & `PR #9`):**
+   * `608cd0d` — Fixed `"%. 2f"` invalid whitespace bug inside `DeleteExpenseCommand.getDescription()`, verified by `ExpenseCommandsTest` (`613765e`).
+   * `5a25594`, `413c1b1`, `0bf0510`, `c101600`, `caac326` — Closed all remaining 0%-covered business classes (`BudgetManager`, `AuthenticationController`, `RecurringExpenseManager`, `RecurringExpenseDAO`, `GroupReportGenerator`, `DataPersistenceException`).
+   * `f2000fa` — Added `RefactoringRegressionTest` verifying DI constructors, `BudgetStatus` defensive encapsulation, `calculateAverage()`, and `ReportFileHelper`.
 
-### Generate Standalone JaCoCo HTML Coverage Report
+---
+
+## 5. Commands for Running Tests & Viewing JaCoCo Reports
+
 ```bash
-mvn clean test jacoco:report
-```
-*To inspect coverage interactively in your browser:*
-```bash
-open target/site/jacoco/index.html   # On macOS
-xdg-open target/site/jacoco/index.html # On Linux
-start target/site/jacoco/index.html   # On Windows
+# Compile, run all 133 JUnit 5 tests, and generate JaCoCo report automatically
+mvn -B clean test -Djava.awt.headless=true
+
+# View interactive HTML coverage report:
+open target/site/jacoco/index.html     # macOS
+xdg-open target/site/jacoco/index.html # Linux
+start target/site/jacoco/index.html    # Windows
 ```
