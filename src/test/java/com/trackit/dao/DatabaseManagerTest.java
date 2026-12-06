@@ -224,4 +224,52 @@ class DatabaseManagerTest {
             executor.shutdownNow();
         }
     }
+
+    @Test
+    @DisplayName("Should isolate concurrent barrier writers and readers without lost updates or deadlocks")
+    void testBarrierSynchronizedReadWriteContention() throws Exception {
+        final int WRITERS = 8;
+        final int READERS = 8;
+        final int TOTAL = WRITERS + READERS;
+        final String barrierKey = "test_barrier_key";
+        dbManager.saveData(barrierKey, "SeedValue");
+
+        CyclicBarrier startBarrier = new CyclicBarrier(TOTAL);
+        ExecutorService executor = Executors.newFixedThreadPool(TOTAL);
+        AtomicInteger successfulOps = new AtomicInteger(0);
+        java.util.List<Future<?>> futures = new java.util.ArrayList<>();
+
+        for (int i = 0; i < WRITERS; i++) {
+            final int id = i;
+            futures.add(executor.submit(() -> {
+                try {
+                    startBarrier.await(5, TimeUnit.SECONDS);
+                    dbManager.saveData(barrierKey, "BarrierWrite_" + id);
+                    successfulOps.incrementAndGet();
+                } catch (Exception e) {
+                    fail("Concurrent writer threw unexpected exception: " + e.getMessage());
+                }
+            }));
+        }
+
+        for (int i = 0; i < READERS; i++) {
+            futures.add(executor.submit(() -> {
+                try {
+                    startBarrier.await(5, TimeUnit.SECONDS);
+                    String val = dbManager.loadData(barrierKey, String.class);
+                    assertNotNull(val, "Concurrent barrier read must never observe null state");
+                    assertTrue("SeedValue".equals(val) || val.startsWith("BarrierWrite_"));
+                    successfulOps.incrementAndGet();
+                } catch (Exception e) {
+                    fail("Concurrent reader threw unexpected exception: " + e.getMessage());
+                }
+            }));
+        }
+
+        for (Future<?> f : futures) {
+            f.get(10, TimeUnit.SECONDS);
+        }
+        executor.shutdown();
+        assertEquals(TOTAL, successfulOps.get(), "All 16 barrier-synchronized threads must succeed");
+    }
 }
