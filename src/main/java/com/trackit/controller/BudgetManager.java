@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -17,10 +18,17 @@ import java.util.stream.Collectors;
  * Handles budget CRUD operations and spending calculations
  */
 public class BudgetManager {
-    private BudgetDAO budgetDAO;
+    private final BudgetDAO budgetDAO;
     
     public BudgetManager() {
-        this.budgetDAO = new BudgetDAO();
+        this(new BudgetDAO());
+    }
+
+    /**
+     * Dependency-injection constructor supporting testable DAO substitution (DIP).
+     */
+    public BudgetManager(BudgetDAO budgetDAO) {
+        this.budgetDAO = Objects.requireNonNull(budgetDAO, "budgetDAO must not be null");
     }
     
     /**

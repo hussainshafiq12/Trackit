@@ -11,10 +11,17 @@ import java.util.stream.Collectors;
  */
 public class ExpenseManager {
 
-    private ExpenseDAO expenseDAO;
+    private final ExpenseDAO expenseDAO;
 
     public ExpenseManager() {
-        this.expenseDAO = new ExpenseDAO();
+        this(new ExpenseDAO());
+    }
+
+    /**
+     * Dependency-injection constructor supporting DAO substitution (DIP).
+     */
+    public ExpenseManager(ExpenseDAO expenseDAO) {
+        this.expenseDAO = Objects.requireNonNull(expenseDAO, "expenseDAO must not be null");
     }
 
     // --- CRUD Operations ---
