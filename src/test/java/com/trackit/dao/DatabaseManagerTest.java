@@ -1,10 +1,13 @@
 package com.trackit.dao;
 
+import com.trackit.exception.DataPersistenceException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -28,6 +31,10 @@ class DatabaseManagerTest {
         }
         dbManager.deleteData("test_disk_reload_key");
         dbManager.deleteData("test_shared_key");
+        dbManager.deleteData("test_corrupt_recovery_key");
+        dbManager.deleteData("test_unserializable_key");
+        dbManager.deleteData("test_post_error_key");
+        dbManager.deleteData("test_barrier_key");
         dbManager.clearCache();
     }
 
@@ -174,5 +181,26 @@ class DatabaseManagerTest {
         String reloaded = dbManager.loadData(key, String.class);
         assertEquals(payload, reloaded, "Data must be loaded accurately from serialized disk file");
         assertTrue(dbManager.dataExists(key), "dataExists should return true for persisted disk file");
+    }
+
+    @Test
+    @DisplayName("Should recover gracefully from malformed disk stream without leaking locks")
+    void testCorruptedDiskStreamRecoveryWithoutLockLeak() throws Exception {
+        String corruptKey = "test_corrupt_recovery_key";
+        java.io.File corruptFile = new java.io.File("data/" + corruptKey + ".dat");
+        if (corruptFile.getParentFile() != null) {
+            corruptFile.getParentFile().mkdirs();
+        }
+        try (FileOutputStream fos = new FileOutputStream(corruptFile)) {
+            fos.write("CORRUPT_BINARY_STREAM_HEADER".getBytes(StandardCharsets.UTF_8));
+        }
+
+        dbManager.clearCache();
+        String loaded = assertDoesNotThrow(() -> dbManager.loadData(corruptKey, String.class));
+        assertNull(loaded, "Malformed disk stream must fail gracefully by returning null");
+
+        // Verify read/write locks were cleanly released and persistence stays operational
+        dbManager.saveData("test_post_error_key", "HealthyValue");
+        assertEquals("HealthyValue", dbManager.loadData("test_post_error_key", String.class));
     }
 }
