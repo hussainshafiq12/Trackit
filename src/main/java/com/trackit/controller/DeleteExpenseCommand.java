@@ -29,6 +29,6 @@ public class DeleteExpenseCommand implements Command {
     @Override
     public String getDescription() {
         return "Delete expense: " + expense.getCategory() + " - $" + 
-               String.format("%. 2f", expense.getAmount());
+               String.format("%.2f", expense.getAmount());
     }
 }
